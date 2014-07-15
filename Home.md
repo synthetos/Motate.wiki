@@ -21,39 +21,26 @@ For ARM development, the [gcc-arm-embedded](https://launchpad.net/gcc-arm-embedd
     #include "MotateTimers.h"
     #include "MotateUART.h"
 
-    // This makes the Motate:: prefix unnecessary.
-    using namespace Motate;
-
-    /****** Create file-global objects ******/
-
-    // Create and setup an output pin on the kLED1_PinNumber pin
-    // kLED1_PinNumber is setup in the board configuration, but any valid
-    //   Arduino-style pin number would work.
-    OutputPin<kLED1_PinNumber> led1_pin;
+    // Create an output pin on kLED1_PinNumber
+    Motate::OutputPin<kLED1_PinNumber> led1_pin;
 
     // This creates an 8N1, 115200-baud serial connection
-    BufferedUART<> serialPort {115200};
-
-    /****** Optional setup() function ******/
+    Motate::BufferedUART<> serialPort {115200};
 
     void setup() {
       // Initialize the pin to 1, or high.
       led1_pin = 1;
     }
 
-    /****** Main run loop() ******/
-
     void loop() {
-
       // Flip the output from high ->low, or low -> high
       led1_pin.toggle();
 
-      // Tell the world (or whoever's listening on the serial connection) about it:
+      // Tell the world (or who ever is listening on the serial connection) about it:
       serialPort.write("Awesome Project -- it toggles an LED then writes over the UART about it!\n");
 
       // Pause for 1/4 second -- 1 second == 1000
       delay(250);
     }
-
     ```
 
