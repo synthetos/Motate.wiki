@@ -44,3 +44,34 @@ For ARM development, the [gcc-arm-embedded](https://launchpad.net/gcc-arm-embedd
     }
     ```
 
+  1. Next to *`AwesomeProject`*`.cpp`, create afile with this exact name `Makefile` and these contents:
+  
+    ```makefile
+    PROJECT  = AwesomeProject
+
+    # Adjust this if you move the AwesomeProject folder:
+    MOTATE_PATH ?= ../../motate
+
+    NEEDS_PRINTF_FLOAT=0
+
+    include $(MOTATE_PATH)/Motate.mk
+    ```
+    
+  1. Choose what board you would like to deploy this project to. (Usually, you should choose earlier than this. ;-) In this simple example we will use the [FRDM-KL05Z](http://www.freescale.com/webapp/sps/site/prod_summary.jsp?code=FRDM-KL05Z) board from Freescale (usually available for under $15US from various retailers) that has been [MBED-enabled](http://mbed.org/handbook/Firmware-FRDM-KL05Z) to provide a nice drag-and-drop interface to program the board.
+  
+    1. Thanks to the excellend bootloader and debugger work by the MBED team!
+    
+    1. Other than the use and appreciation for the MBED CMSIS-DAP tool, Motate and MBED are not related. (Well, internally Motate *does* use some CMSIS files that were other wise difficult to obtain. Again, we are very thankful to the MBED team.)
+    
+  1. At a command line, cd into the `AwesomeProject` directory, and issue the following command:
+  
+    ```bash
+    make BOARD=FRDM-KL05Z
+    ```
+  
+    The first run might take a while as it downloads and decompresses the tools for your platform.
+  
+  1. Now, in the `AwesomeProject/bin/FRDM-KL05Z/` folder is a file called `AwesomeProject.bin` -- just drag or copy that file to the MBED drive. The MBED drive should unmount (OS X will issue a nasty-sounding warning that can safely be ignored) and remount.
+  
+    Hit the reset button on the FRDM-KL05Z board, and the red LED should start to blink. If you connect to the serial port device using a terminal emulator like CoolTerm or `screen` (at 115200, 8N1) you should see the text spit out at the same timing as the blink.
+    
