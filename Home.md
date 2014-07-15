@@ -16,44 +16,44 @@ For ARM development, the [gcc-arm-embedded](https://launchpad.net/gcc-arm-embedd
 
   1. In your `AwesomeProject` folder, create a file called *`AwesomeProject`*`.cpp` -- the key being the `.cpp` ending -- with the following contents:
   
-```c++
-#include "MotatePins.h"
-#include "MotateTimers.h"
-#include "MotateUART.h"
+    ```c++
+    #include "MotatePins.h"
+    #include "MotateTimers.h"
+    #include "MotateUART.h"
 
-// This makes the Motate:: prefix unnecessary.
-using namespace Motate;
+    // This makes the Motate:: prefix unnecessary.
+    using namespace Motate;
 
-/****** Create file-global objects ******/
+    /****** Create file-global objects ******/
 
-// Create and setup an output pin on the kLED1_PinNumber pin
-// kLED1_PinNumber is setup in the board configuration, but any valid
-//   Arduino-style pin number would work.
-OutputPin<kLED1_PinNumber> led1_pin;
+    // Create and setup an output pin on the kLED1_PinNumber pin
+    // kLED1_PinNumber is setup in the board configuration, but any valid
+    //   Arduino-style pin number would work.
+    OutputPin<kLED1_PinNumber> led1_pin;
 
-// This creates an 8N1, 115200-baud serial connection
-BufferedUART<> serialPort {115200};
+    // This creates an 8N1, 115200-baud serial connection
+    BufferedUART<> serialPort {115200};
 
-/****** Optional setup() function ******/
+    /****** Optional setup() function ******/
 
-void setup() {
-  // Initialize the pin to 1, or high.
-  led1_pin = 1;
-}
+    void setup() {
+      // Initialize the pin to 1, or high.
+      led1_pin = 1;
+    }
 
-/****** Main run loop() ******/
+    /****** Main run loop() ******/
 
-void loop() {
+    void loop() {
 
-  // Flip the output from high ->low, or low -> high
-  led1_pin.toggle();
+      // Flip the output from high ->low, or low -> high
+      led1_pin.toggle();
 
-  // Tell the world (or whoever's listening on the serial connection) about it:
-  serialPort.write("Awesome Project -- it toggles an LED then writes over the UART about it!\n");
+      // Tell the world (or whoever's listening on the serial connection) about it:
+      serialPort.write("Awesome Project -- it toggles an LED then writes over the UART about it!\n");
 
-  // Wait 1/4 second -- 1 second == 1000
-  delay(250);
-}
+      // Pause for 1/4 second -- 1 second == 1000
+      delay(250);
+    }
 
-```
+    ```
 
