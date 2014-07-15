@@ -51,8 +51,8 @@ We plan on adding support for more architectures, but here are the ones we suppo
 
 Arch       | Subarch | Tool install | GPIO | PWM | ADC | Timers | UART | USB | SPI | I2C
 :--        | :------ | :----------: | :--: | :-: | :-: | :----: | :--: | :-: | :-: | :-:
-Atmel AVR  | Mega (various) |   no  |  yes | no[1](#1) | no[1](#1) | partial | no[1](#1) | no[1](#1) | yes[2](#2) | yes[2](#2)
-Ateml AVR  | XMega192A3     |   no  |  yes | no[1](#1) | no[1](#1) | partial | no[1](#1) | no[1](#1) | yes[2](#2) | no[1](#1)
+Atmel AVR  | Mega (various) |   no  |  yes | no [1](#1) | no [1](#1) | partial | no [1](#1) | no [1](#1) | yes [2](#2) | yes [2](#2)
+Ateml AVR  | XMega192A3     |   no  |  yes | no [1](#1) | no [1](#1) | partial | no 1](#1) | no [1](#1) | yes [2](#2) | no [1](#1)
 
 <a name="1">**1**</a> Not yet, but planned
 
