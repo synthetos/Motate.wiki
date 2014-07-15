@@ -45,10 +45,14 @@ In the above example code, the creation of the button and led objects will gener
 
 We compile then decompile the code and read the assembly. Many, many times we've been surprised at how the compiler finds optimizations and shortcuts that, had it been C or hand-written assembly would have made terrible and unmanagable code. When we find code that could have been better hand-written, we alter the way that we're "hinting" at the compiler to better allow it to optimize the output.
 
-# What architectures are supported
+# What architectures are supported?
 
 We plan on adding support for more architectures, but here are the ones we support now and the level of testing we've done:
 
-Arch | Subarch | Tool install | Pins (GPIO) | Pins (PWM out) | Pins (ADC) | Timers | UART | USB | SPI | I2C
-:--  | :------ | :----------: | :---------: | :------------: | :--------: | :----: | :--: | :-: | :-: | :-:
-AVR  | Mega (various) |   no  |  yes        | not yet        | not yet    | partial | not yet | not yet | yes (needs testing) | partial
+Arch       | Subarch | Tool install | GPIO | PWM | ADC | Timers | UART | USB | SPI | I2C
+:--        | :------ | :----------: | :--: | :-: | :-: | :----: | :--: | :-: | :-: | :-:
+Atmel AVR  | Mega (various) |   no  |  yes | no[1] | no[1] | partial | no[1] | no[1] | yes[2] | yes[2]
+Ateml AVR  | XMega192A3     |   no  |  yes | no[1] | no[1] | partial | no[1] | no[1] | yes[2] | no[1]
+
+[1] Not yet, but planned
+[2] Needs more testing
