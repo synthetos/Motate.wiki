@@ -35,17 +35,29 @@ As with all Motate top-level headers, that header will locate the correct header
 
 `Motate::Pin<`_`N`_`>` is a _type_ in C++, like `int` and `char`. `Motate::Pin<0>` and `Motate::Pin<1>` are distinct types, and you can not cast from one `Motate::Pin<`_`N`_`>` type to another.
 
-  - [`Motate::Pin<pin_number>  pin_name  {PinMode, PinOptions};`](#creating-a-motatepin-object)
-    - [`void pin_object.setMode(PinMode)`](#pin_setmode)
-      - [`PinMode` constants](#pinmode-constants)
-    - [`void pin_object.setOptions(PinOptions)`](#pin_setoptions)
-      - [`PinOptions` constants](#pinoptions-constants)
-  - [Setting the pin value](#setting-the-pin-value)
-    - [`void pin_object.operator=(const bool value)`](#pin_write)
-    - [`void pin_object.write(const bool value)`](#pin_write)
-    - [`void pin_object.set()`](#pin_set)
-    - [`void pin_object.clear()`](#pin_clear)
-    - [`void pin_object.toggle()`](#pin_toggle)
+  - [`Motate::Pin<pin_number>  pin_name  {PinMode, PinOptions};`](#creating-a-motatepin-object)'
+    - [Pin configuration](#pin-configuration)
+      - [`void pin_object.setMode(PinMode)`](#pin_setmode)
+        - [`PinMode` constants](#pinmode-constants)
+      - [`void pin_object.setOptions(PinOptions)`](#pin_setoptions)
+        - [`PinOptions` constants](#pinoptions-constants)
+    - [Specific `Motate::Pin` variants](#specific-motatepin-variants)
+      - [`Motate::InputPin<pin_number>  pin_name  {PinOptions};`](#pin_inputpin)'
+      - [`Motate::OutputPin<pin_number>  pin_name  {PinOptions};`](#pin_outputpin)'
+      - [`Motate::PWMPin<pin_number>  pin_name  {PinOptions};`](#pin_pwmpin)'
+    - [Setting pin outputs](#setting-pin-outputs)
+      - [`void pin_object.operator=(const bool value)`](#pin_write)
+      - [`void pin_object.write(const bool value)`](#pin_write)
+      - [`void pin_object.set()`](#pin_set)
+      - [`void pin_object.clear()`](#pin_clear)
+      - [`void pin_object.toggle()`](#pin_toggle)
+    - [Getting pin values](#getting-pin-values)
+      - [`operator bool()`](#pin_get)
+      - [`uint32_t pin_object.get()`](#pin_get)
+      - [`uint32_t pin_object.getInputValue()`](#pin_get)
+      - [`uint32_t pin_object.getOutputValue()`](#pin_get)
+    - [Setting up and handling pin interrupts](#setting-up-and-handling-pin-interrupts)
+      - [`void pin_object.setInterrupts(const uint32_t interrupts)`](#pin_setinterrupts)
 
 
 ## Creating a `Motate::Pin` object
@@ -78,7 +90,177 @@ Motate::Pin<pin_number>  pin_name; // Not recommended - doesn't fully configure 
 
   - If `PinMode` is either missing or `kUnchanged` then the pin registers will *not* be setup. They can, however, be setup at runtime with a call to [`pin_name.setMode(PinMode)`](#pin_setmode) with the same `PinMode` options.
   
-### Defining and using `Motate::Pin` objects in multi-file projects
+  - **Note:** See the [Defining and using `Motate::Pin` objects in projects](#defining-and-using-motatepin-objects-in-projects) section for imortant information about *where* to define `Motate::Pin` objects as well as how to compose `Motate::Pin` objects into other objects.
+
+## Specific `Motate::Pin` variants
+
+There are several subclasses of `Motate::Pin` that share most of the same interface, but are specialized and optimized for different uses.
+
+<a name="pin_inputpin"></a>
+```c++
+Motate::InputPin<pin_number>  pin_name;
+Motate::InputPin<pin_number>  pin_name  {PinOptions};
+```
+
+<a name="pin_outputpin"></a>
+```c++
+Motate::OutputPin<pin_number>  pin_name;
+Motate::OutputPin<pin_number>  pin_name  {PinOptions};
+```
+
+<a name="pin_pwmpin"></a>
+```c++
+Motate::PWMPin<pin_number>  pin_name  {PinOptions};
+```
+
+## Pin configuration
+
+<a name="pin_setmode"></a>
+```c++
+void pin_object.setMode(PinMode)
+```
+
+  - Configures the pin with the given PinMode.
+
+#### `PinMode` constants
+
+  - The `PinMode` constants that can be used during pin initilization or the `setMode(`**`PinMode`**`)` method are as follows:
+    - **`kUnchanged`** - Do not change the regiseters of the pin during initilization. Useful for creating an alias object of a pin that may have already been created elsewhere.
+    - **`kOutput`** - The pin will be set up as an output. Any clocks or peripheral switches that are no longer needed when the pin goes from Input to Output will be disabled automatically.
+    - **`kInput`** - The pin will be set up as an input. Any clocks or peripheral switches that need to be enabled for input will be enabled.
+
+<a name="pin_setoptions"></a>
+```c++
+void pin_object.setOptions(PinOptions)
+```
+
+  - Configures the secondary options of the pin.
+
+#### `PinOptions` constants
+
+  - The `PinOptions` constants that can be used as bit masks during pin initilization or the `setOptions(`**`PinOptions`**`)` method are as follows:
+    - **`kNormal`** - Do not change anything.
+    - **`kTotem`** - An alias of `kNormal`.
+    - **`kPullUp`** - Enable the pull-up resister of the pin (if available).
+      - If the pin doesn't have a pull-up, then this function will do nothing.
+      - If the pin is configured as an output, then this function will do nothing.
+
+
+## Setting pin outputs
+
+<a name="pin_write"></a>
+```c++
+void pin_object.operator=(const bool value)
+void pin_object.write(const bool value)
+```
+
+  - Set the pin high if the value is `true`, and low if the value is `false`.
+  - These two operation are equivalent:
+
+    ```c++
+      pin_object = true;
+      pin_object.write(true);
+    ```
+
+
+<a name="pin_set"></a>
+```c++
+void pin_object.set()
+```
+
+  - Set the pin to a high value. Equivaluent to `pin_object.write(true)`.
+
+
+<a name="pin_clear"></a>
+```c++
+void pin_object.clear()
+```
+
+  - Clears the pin to a low value. Equivaluent to `pin_object.write(false)`.
+
+
+<a name="pin_toggle"></a>
+```c++
+void pin_object.toggle()
+```
+
+  - Inverts the value of the pin - high-to-low or low-to-high. Equivaluent to `pin = !pin`, except in that it will be optimized to take advantage of any hardware pin-toggling facilities.
+
+## Getting pin values
+
+<a name="pin_get"></a>
+```c++
+operator bool()
+uint32_t pin_object.get()
+uint32_t pin_object.getInputValue()
+uint32_t pin_object.getOutputValue()
+```
+
+  - The functions provide various ways to retrieve the pins value.
+    - Some architectures make a destinction between input (read) pin value and output (set) pin value. These often depend on the Input or Output status of the pin.
+    - `operator bool`, `get()`, and `getInputValue()` will all get the *input* value of the pin.
+      - The value is only guaranteed to be valid for pins that are currently configured as inputs.
+      - See `Motate::OutputPin<`_`N`_`>`, where `get()` has been changed to `getOutputValue()`.
+    - `getOutputValue()` will get the *output* value of the pin, of the value it was last set to.
+      - The value is only guaranteed to be valid for pins that are currently configured to be outputs.
+
+## Setting up and handling pin interrupts
+
+<a name="pin_setinterrupts"></a>
+```c++
+void pin_object.setInterrupts(const uint32_t interrupts)
+```
+
+  - Turn on or off the interrupts for this pin, if they are supported by the architecture and for this specific pin.
+  - Use a bit-mask of the options available to set the interrupts value. For example:
+  
+    ```c++
+    pin_object.setInterrupts(kPinInterruptOnChange|kPinInterruptPriorityHigh);
+    ```
+
+#### `PinInterruptOptions` constants
+
+  - **`kPinInterruptsOff`** - Disable interrupts on this pin.
+  - **`kPinInterruptOnChange`** - Enable interrupts on pin level changes.
+  - **`kPinInterruptOnRisingEdge`** - Enable interrupts on low-to-high level.
+  - **`kPinInterruptOnFallingEdge`** - Enable interrupts on high-to-low level.
+  - **`kPinInterruptOnLowLevel`** - Enable interrupts on a low-level of the pin.
+    - **Warning:** This interrupt will continue to fire as long as it is enabled and the pin has a low level, effectively preventing the processor from running other code.
+  - **`kPinInterruptOnHighLevel`** - Enable interrupts on a high-level of the pin.
+    - **Warning:** This interrupt will continue to fire as long as it is enabled and the pin has a high level, effectively preventing the processor from running other code.
+  
+  
+  - **`kPinInterruptOnSoftwareTrigger`** - This is a special setting to enable the interrupt hardware (timers, etc), but not set a specific hardware interrupt trigger.
+  
+  
+  - **Interrupt priority level options:**
+    ```c++
+    kPinInterruptPriorityHighest
+    kPinInterruptPriorityHigh
+    kPinInterruptPriorityMedium
+    kPinInterruptPriorityLow
+    kPinInterruptPriorityLowest
+    ```
+    - On architectures that support it, these set the level of priority of the interrupt. Higher priority interrupts will interrupt lower priority interrupts.
+    - On architectures that don't support priority levels, these options have no effect.
+    - On most architectures, this changes the level of interrupt priority for *all* interrupts that share that port.
+    - On some architectures there are fewer levels, so `kPinInterruptPriorityHighest` and `kPinInterruptPriorityHigh` may indicate the same priority, for example.
+
+```c++
+MOTATE_PIN_INTERRUPT(pin_number) {
+  // Insert your code here
+}
+```
+
+  - When an interrupt for `pin_number` is handled, the user-defined function is executed.
+  - Care should be taken that this does not interfere with other code that may be running at a lower priority level, such as normal code (which runs at a level below the "lowest"), since it will literally interrupt that code.
+  - There is no return value. When this function ends (or returns) then the code that was interrupted will be handled.
+  - For `HighLevel` or `LowLevel` interrupts, it is recommended that you call `setInterrupts()` to change or disable the interrupts, or this function will start again immediately after it exits as long as the pin is held at the high/low trigger level.
+  
+
+
+  
+### Defining and using `Motate::Pin` objects in projects
   
 Since `Motate::Pin` objects are static stateless objects that provide an interface to hardware registers, it's problematic to define mutiple objects for the same pin. Here are some pointers for where to define and use them:
 
@@ -202,149 +384,4 @@ Since `Motate::Pin` objects are static stateless objects that provide an interfa
       stepper0.enable(true);
       stepper1.enable(false);
       ```
-
-
-## Configuring the pin
-
-<a name="pin_setmode"></a>
-```c++
-void pin_object.setMode(PinMode)
-```
-
-  - Configures the pin with the given PinMode.
-
-#### `PinMode` constants
-
-  - The `PinMode` constants that can be used during pin initilization or the `setMode(`**`PinMode`**`)` method are as follows:
-    - **`kUnchanged`** - Do not change the regiseters of the pin during initilization. Useful for creating an alias object of a pin that may have already been created elsewhere.
-    - **`kOutput`** - The pin will be set up as an output. Any clocks or peripheral switches that are no longer needed when the pin goes from Input to Output will be disabled automatically.
-    - **`kInput`** - The pin will be set up as an input. Any clocks or peripheral switches that need to be enabled for input will be enabled.
-
-<a name="pin_setoptions"></a>
-```c++
-void pin_object.setOptions(PinOptions)
-```
-
-  - Configures the secondary options of the pin.
-
-#### `PinOptions` constants
-
-  - The `PinOptions` constants that can be used as bit masks during pin initilization or the `setOptions(`**`PinOptions`**`)` method are as follows:
-    - **`kNormal`** - Do not change anything.
-    - **`kTotem`** - An alias of `kNormal`.
-    - **`kPullUp`** - Enable the pull-up resister of the pin (if available).
-      - If the pin doesn't have a pull-up, then this function will do nothing.
-      - If the pin is configured as an output, then this function will do nothing.
-
-
-## Setting the pin's output value
-
-<a name="pin_write"></a>
-```c++
-void pin_object.operator=(const bool value)
-void pin_object.write(const bool value)
-```
-
-  - Set the pin high if the value is `true`, and low if the value is `false`.
-  - These two operation are equivalent:
-
-    ```c++
-      pin_object = true;
-      pin_object.write(true);
-    ```
-
-
-<a name="pin_set"></a>
-```c++
-void pin_object.set()
-```
-
-  - Set the pin to a high value. Equivaluent to `pin_object.write(true)`.
-
-
-<a name="pin_clear"></a>
-```c++
-void pin_object.clear()
-```
-
-  - Clears the pin to a low value. Equivaluent to `pin_object.write(false)`.
-
-
-<a name="pin_toggle"></a>
-```c++
-void pin_object.toggle()
-```
-
-  - Inverts the value of the pin - high-to-low or low-to-high. Equivaluent to `pin = !pin`, except in that it will be optimized to take advantage of any hardware pin-toggling facilities.
-
-## Getting the pin value
-
-```c++
-operator bool()
-uint32_t pin_object.get()
-uint32_t pin_object.getInputValue()
-uint32_t pin_object.getOutputValue()
-```
-
-  - The functions provide various ways to retrieve the pins value.
-    - Some architectures make a destinction between input (read) pin value and output (set) pin value. These often depend on the Input or Output status of the pin.
-    - `operator bool`, `get()`, and `getInputValue()` will all get the *input* value of the pin.
-      - The value is only guaranteed to be valid for pins that are currently configured as inputs.
-      - See `Motate::OutputPin<`_`N`_`>`, where `get()` has been changed to `getOutputValue()`.
-    - `getOutputValue()` will get the *output* value of the pin, of the value it was last set to.
-      - The value is only guaranteed to be valid for pins that are currently configured to be outputs.
-
-## Setting up and handling pin interrupts
-
-```c++
-void pin_object.setInterrupts(const uint32_t interrupts)
-```
-
-  - Turn on or off the interrupts for this pin, if they are supported by the architecture and for this specific pin.
-  - Use a bit-mask of the options available to set the interrupts value. For example:
-  
-    ```c++
-    pin_object.setInterrupts(kPinInterruptOnChange|kPinInterruptPriorityHigh);
-    ```
-
-#### `PinInterruptOptions` constants
-
-  - **`kPinInterruptsOff`** - Disable interrupts on this pin.
-  - **`kPinInterruptOnChange`** - Enable interrupts on pin level changes.
-  - **`kPinInterruptOnRisingEdge`** - Enable interrupts on low-to-high level.
-  - **`kPinInterruptOnFallingEdge`** - Enable interrupts on high-to-low level.
-  - **`kPinInterruptOnLowLevel`** - Enable interrupts on a low-level of the pin.
-    - **Warning:** This interrupt will continue to fire as long as it is enabled and the pin has a low level, effectively preventing the processor from running other code.
-  - **`kPinInterruptOnHighLevel`** - Enable interrupts on a high-level of the pin.
-    - **Warning:** This interrupt will continue to fire as long as it is enabled and the pin has a high level, effectively preventing the processor from running other code.
-  
-  
-  - **`kPinInterruptOnSoftwareTrigger`** - This is a special setting to enable the interrupt hardware (timers, etc), but not set a specific hardware interrupt trigger.
-  
-  
-  - **Interrupt priority level options:**
-    ```c++
-    kPinInterruptPriorityHighest
-    kPinInterruptPriorityHigh
-    kPinInterruptPriorityMedium
-    kPinInterruptPriorityLow
-    kPinInterruptPriorityLowest
-    ```
-    - On architectures that support it, these set the level of priority of the interrupt. Higher priority interrupts will interrupt lower priority interrupts.
-    - On architectures that don't support priority levels, these options have no effect.
-    - On most architectures, this changes the level of interrupt priority for *all* interrupts that share that port.
-    - On some architectures there are fewer levels, so `kPinInterruptPriorityHighest` and `kPinInterruptPriorityHigh` may indicate the same priority, for example.
-
-```c++
-MOTATE_PIN_INTERRUPT(pin_number) {
-  // Insert your code here
-}
-```
-
-  - When an interrupt for `pin_number` is handled, the user-defined function is executed.
-  - Care should be taken that this does not interfere with other code that may be running at a lower priority level, such as normal code (which runs at a level below the "lowest"), since it will literally interrupt that code.
-  - There is no return value. When this function ends (or returns) then the code that was interrupted will be handled.
-  - For `HighLevel` or `LowLevel` interrupts, it is recommended that you call `setInterrupts()` to change or disable the interrupts, or this function will start again immediately after it exits as long as the pin is held at the high/low trigger level.
-  
-
 
