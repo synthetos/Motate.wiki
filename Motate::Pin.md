@@ -62,19 +62,6 @@ The `PinOptions` constants that can be used as bit masks during pin initilizatio
   - `kTotem` - An alias of `kNormal`.
   - `kPullUp` - Enable the pull-up resister of the pin (if available). If the pin doesn't have a pull-up, there will be no indication of it.
 
-#### `PinInterruptOptions` constants
-
-The `PinInterruptOptions` constants that can be used as bit masks to the `setInterrupts(`**`PinInterruptOptions`**`)` (for pins that support it) are as follows:
-
-  - `kPinInterruptsOff` - Disable interrupts on this pin.
-  - `kPinInterruptOnChange` - Enable interrupts on pin level changes.
-  - `kPinInterruptOnRisingEdge` - Enable interrupts on low-to-high level.
-  - `kPinInterruptOnFallingEdge` - Enable interrupts on high-to-low level.
-  - `kPinInterruptOnLowLevel` - Enable interrupts on a low-level of the pin.
-    - **Warning:** This interrupt will continue to fire as long as it is enabled and the pin has a low level, effectively preventing the processor from running other code.
-  - `kPinInterruptOnHighLevel` - Enable interrupts on a high-level of the pin.
-    - **Warning:** This interrupt will continue to fire as long as it is enabled and the pin has a high level, effectively preventing the processor from running other code.
-
 
 ## Setting the pin value
 
@@ -129,3 +116,37 @@ uint32_t getOutputValue()
     - `getOutputValue()` will get the *output* value of the pin, of the value it was last set to.
       - The value is only guaranteed to be valid for pins that are currently configured to be outputs.
 
+## Setting up and handling pin interrupts
+
+```c++
+void setInterrupts(const uint32_t interrupts)
+```
+
+  - Turn on or off the interrupts for this pin, if they are supported by the architecture and for this specific pin.
+  - Use a bit-mask of the options available to set the interrupts value. For example:
+  
+    ```c++
+    pin_object.setInterrupts(kPinInterruptOnChange|kPinInterruptPriorityHigh);
+    ```
+
+#### `PinInterruptOptions` constants
+
+  - `kPinInterruptsOff` - Disable interrupts on this pin.
+  - `kPinInterruptOnChange` - Enable interrupts on pin level changes.
+  - `kPinInterruptOnRisingEdge` - Enable interrupts on low-to-high level.
+  - `kPinInterruptOnFallingEdge` - Enable interrupts on high-to-low level.
+  - `kPinInterruptOnLowLevel` - Enable interrupts on a low-level of the pin.
+    - **Warning:** This interrupt will continue to fire as long as it is enabled and the pin has a low level, effectively preventing the processor from running other code.
+  - `kPinInterruptOnHighLevel` - Enable interrupts on a high-level of the pin.
+    - **Warning:** This interrupt will continue to fire as long as it is enabled and the pin has a high level, effectively preventing the processor from running other code.
+
+  - `kPinInterruptOnSoftwareTrigger` - This is a special setting to enable the interrupt hardware (timers, etc), but not set a specific hardware interrupt trigger.
+
+  - `kPinInterruptPriorityHighest`
+  - `kPinInterruptPriorityHigh`
+  - `kPinInterruptPriorityMedium`
+  - `kPinInterruptPriorityLow`
+  - `kPinInterruptPriorityLowest`
+    - On architectures that supports it, set the level of priority of the interrupt.
+    - On most architectures, this changes the level of interrupt priority for *all* interrupts that share that port.
+    - On some architectures there are fewer levels, so `kPinInterruptPriorityHighest` and `kPinInterruptPriorityHigh` may indicate the same priority, for example.
