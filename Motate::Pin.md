@@ -2,7 +2,7 @@
 
 #`Motate::Pin`
 
-To manipulate GPIO (General-Purpose Input/Output) pins, you need the `Motate::Pin` module.
+To manipulate GPIO (General-Purpose Input/Output) pins, you use `Motate::Pin<>` objects.
 
 ## Header
 
@@ -60,7 +60,7 @@ Motate::Pin<pin_number>  pin_name; // Not recommended - doesn't fully configure 
 ```
 
   - **`pin_number`** is the name of a typedef, and must be a compile-time constant integer.
-    - Any value that the compiler can convert to `const uint8_t` will work as a `pin_number`.
+    - It is recommended to use the `pin_number` typedef in order to support platforms that have more than 250 pins in the future. Currenty, however, any value that the compiler can convert to `const uint8_t` will work as a `pin_number`.
     - It is better to use a `pin_number` variable placed before the pin declaration or in a header file than to use a `#define`.
     
     ```c++
@@ -78,11 +78,11 @@ Motate::Pin<pin_number>  pin_name; // Not recommended - doesn't fully configure 
 
   - If `PinMode` is either missing or `kUnchanged` then the pin registers will *not* be setup. They can, however, be setup at runtime with a call to [`pin_name.setMode(PinMode)`](#pin_setmode) with the same `PinMode` options.
   
-  ##### Defining and using `Motate::Pin` objects in multi-file projects
+### Defining and using `Motate::Pin` objects in multi-file projects
   
-Since `Motate::Pin` objects are static stateless objects that provide an interface to hardware registers, it's possible but problematic to define mutiple objects for the same pin. Here are some pointers for where to define and use them:
+Since `Motate::Pin` objects are static stateless objects that provide an interface to hardware registers, it's problematic to define mutiple objects for the same pin. Here are some pointers for where to define and use them:
 
-   - If the `Motate::Pin` object is to be directly used from within **one file only**, then you can define the object in that file (outside of any functions definitions) and then you can usin it in functions. You can refer to those functions from other files as you would normally by declaring the functions in a header and including that header in any .cpp file that uses those functions.
+   - If the `Motate::Pin` object is to be directly used from within **one file only**, then you can define the object in that file (outside of any functions definitions) and then you can use it in functions. You can refer to those functions from other files as you would normally by declaring the functions in a header and including that header in any .cpp file that uses those functions.
    
      ```c++
      Motate::Pin<kRelayPinNumber>  relayPin  {kOutput};
@@ -99,7 +99,7 @@ Since `Motate::Pin` objects are static stateless objects that provide an interfa
     // In the header file
     pin_number kRelayPinNumber = 13; // It's best to have the number be set in one place
     extern Motate::Pin<kRelayPinNumber>  relayPin;
-    // ^^ Extern is vital here
+    // ^^ extern is vital here
     //      Do NOT include the {} intializer here ^^^
 
     // -- File "relay.cpp"
@@ -123,13 +123,9 @@ Since `Motate::Pin` objects are static stateless objects that provide an interfa
     
     // later...
     void turnTheRobot() {
-      
       // ...
-      
       relayPin.toggle();
-      
       // ...
-      
     }
     ```
     
