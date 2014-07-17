@@ -20,7 +20,7 @@ As with all Motate top-level headers, that header will locate the correct header
 
 The full interface to create a `Motate::Pin<`_`N`_`>` object, which should **always** be considered to be a global:
 
-    `Motate::Pin<`_`pin_number`_`> `_`pin_name`_` {`**`PinMode`**`, `**`PinOptions`**`};`
+`Motate::Pin<`_`pin_number`_`> `_`pin_name`_` {`**`PinMode`**`, `**`PinOptions`**`};`
 
 **`PinMode`** and **`PinOptions`** are optional.
 
