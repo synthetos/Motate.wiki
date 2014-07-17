@@ -82,6 +82,7 @@ void write(const bool value)
 
   - Set the pin high if the value is `true`, and low if the value is `false`.
   - These two operation are equivalent:
+
     ```c++
       pin_object = true;
       pin_object.write(true);
