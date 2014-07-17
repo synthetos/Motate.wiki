@@ -139,7 +139,11 @@ uint32_t getOutputValue()
     - **Warning:** This interrupt will continue to fire as long as it is enabled and the pin has a low level, effectively preventing the processor from running other code.
   - `kPinInterruptOnHighLevel` - Enable interrupts on a high-level of the pin.
     - **Warning:** This interrupt will continue to fire as long as it is enabled and the pin has a high level, effectively preventing the processor from running other code.
+  
+  
   - `kPinInterruptOnSoftwareTrigger` - This is a special setting to enable the interrupt hardware (timers, etc), but not set a specific hardware interrupt trigger.
+  
+  
   - `kPinInterruptPriorityHighest`
   - `kPinInterruptPriorityHigh`
   - `kPinInterruptPriorityMedium`
