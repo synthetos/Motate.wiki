@@ -102,11 +102,20 @@ Motate::InputPin<pin_number>  pin_name;
 Motate::InputPin<pin_number>  pin_name  {PinOptions};
 ```
 
+  - `Motate::InputPin` objects are *essentially* the same as `Motate::Pin` objects that have the PinMode set to `kInput`. There are a few notable exceptions:
+    - `inputpin_object.get()` will specifically return the `pin_object.getInputValue()`.
+    - Functions that set the value have been effectively removed, including: `pin_object.write()`, `pin_object.set()`, `pin_object.clear()`, `pin_object.toggle()`, and `pin_object.operator=(bool)`.
+  - It is recommended to use a `Motate::InputPin` when you know that the pin will always be used as an input.
+
 <a name="pin_outputpin"></a>
 ```c++
 Motate::OutputPin<pin_number>  pin_name;
 Motate::OutputPin<pin_number>  pin_name  {PinOptions};
 ```
+
+  - `Motate::OutputPin` objects are *essentially* the same as `Motate::Pin` objects that have the PinMode set to `kOutput`. There are a few notable exceptions:
+    - `outputpin_object.get()` will specifically return the `pin_object.getOutputValue()`.
+  - It is recommended to use a `Motate::OutputPin` when you know that the pin will always be used as an output.
 
 <a name="pin_pwmpin"></a>
 ```c++
@@ -161,6 +170,8 @@ void pin_object.write(const bool value)
       pin_object = true;
       pin_object.write(true);
     ```
+    
+  - **Note:** Using objects in an if statement when both `operator=(bool)` and `operator bool()` are defined can be dangerous, since you could accidentally set the value when you mean to compare against it. For this reason, `operator=(bool)` returns `void`, making it impossible to accidentally say `if (pin=true) {...}`.
 
 
 <a name="pin_set"></a>
@@ -198,9 +209,29 @@ uint32_t pin_object.getOutputValue()
 
   - The functions provide various ways to retrieve the pins value.
     - Some architectures make a destinction between input (read) pin value and output (set) pin value. These often depend on the Input or Output status of the pin.
-    - `operator bool`, `get()`, and `getInputValue()` will all get the *input* value of the pin.
+    - `operator bool` is a syntactic shortcut for `get()` -- allowing the pin to be used directly in an if statement or other boolean context.
+      - See the note on [`operator=(bool)`](#pin_write) about accidental assignment in if statements being prevented.
+      
+      ```c++
+      if (button) {
+        ...
+      }
+      // Same as:
+      if (button == true) {
+        ...
+      }
+      // Same as:
+      if (button.get()) {
+        ...
+      }
+      ````
+      
+    - `get()` will both attempt to determine the input/output status of the pin and return either `getInputValue()` or `getOutputValue()` appropriately.
+      - On some processors, this may introduce a significant performance penalty for high-performance projects. For these cases, you should either define the pin as a `Motate::OutputPin` or `Motate::InputPin` or call `getInputValue()` or `getOutputValue()` directly when you can assume that the pin is an input or output.
+      - `Motate::OutputPin<`_`N`_`>`, has `get()` changed to always be the same as `getOutputValue()`.
+      - `Motate::InputPin<`_`N`_`>`, has `get()` changed to always be the same as `getInputValue()`.
+    - `getInputValue()` will get the *input* value of the pin.
       - The value is only guaranteed to be valid for pins that are currently configured as inputs.
-      - See `Motate::OutputPin<`_`N`_`>`, where `get()` has been changed to `getOutputValue()`.
     - `getOutputValue()` will get the *output* value of the pin, of the value it was last set to.
       - The value is only guaranteed to be valid for pins that are currently configured to be outputs.
 
