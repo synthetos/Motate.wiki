@@ -1,6 +1,6 @@
 ![Motate Logo](images/Motate-Logo-1.png)
 
-[[TOC]]
+[TOC]
 
 #`Motate::Pin`
 
@@ -37,9 +37,9 @@ As with all Motate top-level headers, that header will locate the correct header
 
 `Motate::Pin<`_`N`_`>` is a _type_ in C++, like `int` and `char`. `Motate::Pin<0>` and `Motate::Pin<1>` are distinct types, and you can not cast from one `Motate::Pin<`_`N`_`>` type to another.
 
-  - [[`Motate::Pin<`_`pin_number`_`>  `_`pin_name`_`  {`**`PinMode`**`, `**`PinOptions`**`};`|#creating-a-motatepin-object]]
-    - [[`PinMode` constants|#pinmode-constants]]
-    - [[`PinOptions` constants|#pinoptions-constants]]
+  - [`Motate::Pin<`_`pin_number`_`>  `_`pin_name`_`  {`**`PinMode`**`, `**`PinOptions`**`};`](#creating-a-motatepin-object)
+    - [`PinMode` constants](#pinmode-constants)
+    - [`PinOptions` constants](#pinoptions-constants)
 
 ## Creating a `Motate::Pin` object
 
