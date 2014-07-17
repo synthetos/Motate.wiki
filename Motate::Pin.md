@@ -90,11 +90,11 @@ The `PinInterruptOptions` constants that can be used as bit masks to the `setInt
 
 ###`operator bool()`
 
-###`uint`*X*`_t get()`
+###`uint`*`X`*`_t get()`
 
-###`uint`*X*`_t getInputValue()`
+###`uint`*`X`*`_t getInputValue()`
 
-###`uint`*X*`_t getOutputValue()`
+###`uint`*`X`*`_t getOutputValue()`
 
   - The functions provide various ways to retrieve the pins value.
     - Some architectures make a destinction between input (read) pin value and output (set) pin value. These often depend on the Input or Output status of the pin.
