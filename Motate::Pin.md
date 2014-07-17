@@ -66,8 +66,8 @@ The `PinOptions` constants that can be used as bit masks during pin initilizatio
 ## Setting the pin value
 
 ```c++
-void operator=(const bool value)
-void write(const bool value)
+void pin_object.operator=(const bool value)
+void pin_object.write(const bool value)
 ```
 
   - Set the pin high if the value is `true`, and low if the value is `false`.
@@ -80,21 +80,21 @@ void write(const bool value)
 
 
 ```c++
-void set()
+void pin_object.set()
 ```
 
   - Set the pin to a high value. Equivaluent to `pin_object.write(true)`.
 
 
 ```c++
-void clear()
+void pin_object.clear()
 ```
 
   - Clears the pin to a low value. Equivaluent to `pin_object.write(false)`.
 
 
 ```c++
-void toggle()
+void pin_object.toggle()
 ```
 
   - Inverts the value of the pin - high-to-low or low-to-high. Equivaluent to `pin = !pin`, except in that it will be optimized to take advantage of any hardware pin-toggling facilities.
@@ -103,9 +103,9 @@ void toggle()
 
 ```c++
 operator bool()
-uint32_t get()
-uint32_t getInputValue()
-uint32_t getOutputValue()
+uint32_t pin_object.get()
+uint32_t pin_object.getInputValue()
+uint32_t pin_object.getOutputValue()
 ```
 
   - The functions provide various ways to retrieve the pins value.
@@ -119,7 +119,7 @@ uint32_t getOutputValue()
 ## Setting up and handling pin interrupts
 
 ```c++
-void setInterrupts(const uint32_t interrupts)
+void pin_object.setInterrupts(const uint32_t interrupts)
 ```
 
   - Turn on or off the interrupts for this pin, if they are supported by the architecture and for this specific pin.
