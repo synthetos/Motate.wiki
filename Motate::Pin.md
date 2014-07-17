@@ -33,9 +33,10 @@ As with all Motate top-level headers, that header will locate the correct header
 
 ## `Motate::Pin` interface
 
-### Creating a `Motate::Pin` object
-
 `Motate::Pin<`_`N`_`>` is a _type_ in C++, like `int` and `char`. `Motate::Pin<0>` and `Motate::Pin<1>` are distinct types, and you can not cast from one `Motate::Pin<`_`N`_`>` type to another.
+
+## Creating a `Motate::Pin` object
+
 
 The full interface to create a `Motate::Pin<`_`N`_`>` object, which should **always** be considered to be a global:
 
