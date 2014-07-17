@@ -1,7 +1,5 @@
 ![Motate Logo](images/Motate-Logo-1.png)
 
-[TOC]
-
 #`Motate::Pin`
 
 To manipulate GPIO (General-Purpose Input/Output) pins, you need the `Motate::Pin` module.
@@ -37,13 +35,17 @@ As with all Motate top-level headers, that header will locate the correct header
 
 `Motate::Pin<`_`N`_`>` is a _type_ in C++, like `int` and `char`. `Motate::Pin<0>` and `Motate::Pin<1>` are distinct types, and you can not cast from one `Motate::Pin<`_`N`_`>` type to another.
 
-  - [`Motate::Pin<`_`pin_number`_`>  `_`pin_name`_`  {`**`PinMode`**`, `**`PinOptions`**`};`](#creating-a-motatepin-object)
-    - [`PinMode` constants](#pinmode-constants)
-    - [`PinOptions` constants](#pinoptions-constants)
-  - [`void pin_object.operator=(const bool value)`](#pin_write)
-  - [`void pin_object.write(const bool value)`](#pin_write)
-  - [`void pin_object.set()`](#pin_set)
-  - [`void pin_object.toggle()`](#pin_toggle)
+  - [`Motate::Pin<pin_number>  pin_name  {PinMode, PinOptions};`](#creating-a-motatepin-object)
+    - [`void pin_object.setMode(PinMode)`](#pin_setmode)
+      - [`PinMode` constants](#pinmode-constants)
+    - [`void pin_object.setOptions(PinOptions)`](#pin_setoptions)
+      - [`PinOptions` constants](#pinoptions-constants)
+  - [Setting the pin value](#setting-the-pin-value)
+    - [`void pin_object.operator=(const bool value)`](#pin_write)
+    - [`void pin_object.write(const bool value)`](#pin_write)
+    - [`void pin_object.set()`](#pin_set)
+    - [`void pin_object.clear()`](#pin_clear)
+    - [`void pin_object.toggle()`](#pin_toggle)
 
 
 ## Creating a `Motate::Pin` object
@@ -51,30 +53,50 @@ As with all Motate top-level headers, that header will locate the correct header
 
 The full interface to create a `Motate::Pin<`_`N`_`>` object, which should **always** be considered to be a global:
 
-`Motate::Pin<`_`pin_number`_`>  `_`pin_name`_`  {`**`PinMode`**`, `**`PinOptions`**`};`
+```c++
+Motate::Pin<pin_number>  pin_name  {PinMode, PinOptions};
+Motate::Pin<pin_number>  pin_name  {PinMode};  // PinOptions defaults to kNormal
+Motate::Pin<pin_number>  pin_name; // Not recommended - doesn't fully configure the pin
+```
 
 **`PinMode`** and **`PinOptions`** are optional.
 
-If `PinMode` is either missing or `kUnchanged` then the pin registers will *not* be setup. They can, however, be setup at runtime with a call to `pin_name.setMode(`**`PinMode`**`)` with the same options.
+If `PinMode` is either missing or `kUnchanged` then the pin registers will *not* be setup. They can, however, be setup at runtime with a call to [`pin_name.setMode(PinMode)`](#pin_setmode) with the same `PinMode` options.
+
+## Configuring the pin
+
+<a name="pin_setmode"></a>
+```c++
+void pin_object.setMode(PinMode)
+```
+
+  - Configures the pin with the given PinMode.
 
 #### `PinMode` constants
 
-The `PinMode` constants that can be used during pin initilization or the `setMode(`**`PinMode`**`)` method are as follows:
+  - The `PinMode` constants that can be used during pin initilization or the `setMode(`**`PinMode`**`)` method are as follows:
+    - **`kUnchanged`** - Do not change the regiseters of the pin during initilization. Useful for creating an alias object of a pin that may have already been created elsewhere.
+    - **`kOutput`** - The pin will be set up as an output. Any clocks or peripheral switches that are no longer needed when the pin goes from Input to Output will be disabled automatically.
+    - **`kInput`** - The pin will be set up as an input. Any clocks or peripheral switches that need to be enabled for input will be enabled.
 
-  - **`kUnchanged`** - Do not change the regiseters of the pin during initilization. Useful for creating an alias object of a pin that may have already been created elsewhere.
-  - **`kOutput`** - The pin will be set up as an output. Any clocks or peripheral switches that are no longer needed when the pin goes from Input to Output will be disabled automatically.
-  - **`kInput`** - The pin will be set up as an input. Any clocks or peripheral switches that need to be enabled for input will be enabled.
+<a name="pin_setoptions"></a>
+```c++
+void pin_object.setOptions(PinOptions)
+```
+
+  - Configures the secondary options of the pin.
 
 #### `PinOptions` constants
 
-The `PinOptions` constants that can be used as bit masks during pin initilization or the `setOptions(`**`PinOptions`**`)` method are as follows:
+  - The `PinOptions` constants that can be used as bit masks during pin initilization or the `setOptions(`**`PinOptions`**`)` method are as follows:
+    - **`kNormal`** - Do not change anything.
+    - **`kTotem`** - An alias of `kNormal`.
+    - **`kPullUp`** - Enable the pull-up resister of the pin (if available).
+      - If the pin doesn't have a pull-up, then this function will do nothing.
+      - If the pin is configured as an output, then this function will do nothing.
 
-  - **`kNormal`** - Do not change anything.
-  - **`kTotem`** - An alias of `kNormal`.
-  - **`kPullUp`** - Enable the pull-up resister of the pin (if available). If the pin doesn't have a pull-up, there will be no indication of it.
 
-
-## Setting the pin value
+## Setting the pin's output value
 
 <a name="pin_write"></a>
 ```c++
