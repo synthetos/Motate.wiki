@@ -88,6 +88,27 @@ void write(const bool value)
       pin_object.write(true);
     ```
 
+
+```c++
+void set()
+```
+
+  - Set the pin to a high value. Equivaluent to `pin_object.write(true)`.
+
+
+```c++
+void clear()
+```
+
+  - Clears the pin to a low value. Equivaluent to `pin_object.write(false)`.
+
+
+```c++
+void toggle()
+```
+
+  - Inverts the value of the pin - high-to-low or low-to-high. Equivaluent to `pin = !pin`, except in that it will be optimized to take advantage of any hardware pin-toggling facilities.
+
 ## Getting the pin value
 
 ```c++
@@ -104,3 +125,4 @@ uint32_t getOutputValue()
       - See `Motate::OutputPin<`_`N`_`>`, where `get()` has been changed to `getOutputValue()`.
     - `getOutputValue()` will get the *output* value of the pin, of the value it was last set to.
       - The value is only guaranteed to be valid for pins that are currently configured to be outputs.
+
