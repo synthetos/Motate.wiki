@@ -16,7 +16,21 @@ As with all Motate top-level headers, that header will locate the correct header
 
 ## `Motate::Pin` interface
 
-```c++
-Motate::Pin<_pin_number_> _pin_name_ {_PinMode_, _PinOptions_};
-```
+`Motate::Pin<`_N_`>` is a _type_ in C++, like `int` and `char`. `Motate::Pin<0>` and `Motate::Pin<1>` are distinct types, and you can not cast from one `Motate::Pin<`_N_`>` type to another.
+
+The full interface to create a `Motate::Pin<`_N_`>` object, which should **always** be considered to be a global:
+
+  `Motate::Pin<`_pin_number_`> `_pin_name_` {`_PinMode_`, `_PinOptions_`};`
+
+`PinMode` and `PinOptions` are optional.
+
+If `PinMode` is missing or `kUnchanged` the pin registers will *not* be setup. They can, however, be setup at runtime with a call to `pin_name.setMode(`_PinMode_`)` with the same options.
+
+### `PinMode`
+
+The `PinMode` options that can be used during pin initilization or the `setMode(`_PinMode_`)` method are as follows:
+
+  - `kUnchanged` -- Do not change the regiseters of the pin during initilization. Useful for creating an alias object of a pin that may have already been created elsewhere.
+  - `kOutput` -- The pin will be set up as an output. Any clocks or peripheral switches that are no longer needed when the pin goes from Input to Output will be disabled automatically.
+  - `kInput` -- The pin will be set up as an input. Any clocks or peripheral switches that need to be enabled for input will be enabled.
 
