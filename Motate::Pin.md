@@ -43,7 +43,7 @@ The full interface to create a `Motate::Pin<`_`N`_`>` object, which should **alw
 
 If `PinMode` is either missing or `kUnchanged` then the pin registers will *not* be setup. They can, however, be setup at runtime with a call to `pin_name.setMode(`**`PinMode`**`)` with the same options.
 
-### `PinMode` constants
+#### `PinMode` constants
 
 The `PinMode` constants that can be used during pin initilization or the `setMode(`**`PinMode`**`)` method are as follows:
 
@@ -51,7 +51,7 @@ The `PinMode` constants that can be used during pin initilization or the `setMod
   - `kOutput` - The pin will be set up as an output. Any clocks or peripheral switches that are no longer needed when the pin goes from Input to Output will be disabled automatically.
   - `kInput` - The pin will be set up as an input. Any clocks or peripheral switches that need to be enabled for input will be enabled.
 
-### `PinOptions` constants
+#### `PinOptions` constants
 
 The `PinOptions` constants that can be used as bit masks during pin initilization or the `setOptions(`**`PinOptions`**`)` method are as follows:
 
@@ -59,7 +59,7 @@ The `PinOptions` constants that can be used as bit masks during pin initilizatio
   - `kTotem` - An alias of `kNormal`.
   - `kPullUp` - Enable the pull-up resister of the pin (if available). If the pin doesn't have a pull-up, there will be no indication of it.
 
-### `PinInterruptOptions` constants
+#### `PinInterruptOptions` constants
 
 The `PinInterruptOptions` constants that can be used as bit masks to the `setInterrupts(`**`PinInterruptOptions`**`)` (for pins that support it) are as follows:
 
