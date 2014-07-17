@@ -73,6 +73,7 @@ The `PinInterruptOptions` constants that can be used as bit masks to the `setInt
     - **Warning:** This interrupt will continue to fire as long as it is enabled and the pin has a high level, effectively preventing the processor from running other code.
 
 
+## Setting the pin value
 
 ```c++
 void operator=(const bool value)
@@ -88,6 +89,7 @@ void write(const bool value)
       pin_object.write(true);
     ```
 
+## Getting the pin value
 
 ```c++
 operator bool()
@@ -101,5 +103,5 @@ uintX_t getOutputValue()
     - `operator bool`, `get()`, and `getInputValue()` will all get the *input* value of the pin.
       - The value is only guaranteed to be valid for pins that are currently configured as inputs.
       - See `Motate::OutputPin<`_`N`_`>`, where `get()` has been changed to `getOutputValue()`.
-    - `getOutputValue()` will get the *output* value of the pin. 
+    - `getOutputValue()` will get the *output* value of the pin, of the value it was last set to.
       - The value is only guaranteed to be valid for pins that are currently configured to be outputs.
