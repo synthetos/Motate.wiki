@@ -75,7 +75,6 @@ The `PinInterruptOptions` constants that can be used as bit masks to the `setInt
 
 
 ###`void operator=(const bool value)`
-
 ###`void write(const bool value)`
 
   - Set the pin high if the value is `true`, and low if the value is `false`.
@@ -89,11 +88,8 @@ The `PinInterruptOptions` constants that can be used as bit masks to the `setInt
 
 
 ###`operator bool()`
-
 ###`uint`*`X`*`_t get()`
-
 ###`uint`*`X`*`_t getInputValue()`
-
 ###`uint`*`X`*`_t getOutputValue()`
 
   - The functions provide various ways to retrieve the pins value.
