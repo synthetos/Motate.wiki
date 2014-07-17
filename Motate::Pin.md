@@ -72,4 +72,34 @@ The `PinInterruptOptions` constants that can be used as bit masks to the `setInt
   - `kPinInterruptOnHighLevel` - Enable interrupts on a high-level of the pin.
     - **Warning:** This interrupt will continue to fire as long as it is enabled and the pin has a high level, effectively preventing the processor from running other code.
 
-## `Motate::InputPin` interface
+
+
+###`void operator=(const bool value)`
+
+###`void write(const bool value)`
+
+  - Set the pin high if the value is `true`, and low if the value is `false`.
+  
+  - These two operation are equivalent:
+  
+    ```c++
+      pin_object = true;
+      pin_object.write(true);
+    ```
+
+
+###`operator bool()`
+
+###`uint`*X*`_t get()`
+
+###`uint`*X*`_t getInputValue()`
+
+###`uint`*X*`_t getOutputValue()`
+
+  - The functions provide various ways to retrieve the pins value.
+    - Some architectures make a destinction between input (read) pin value and output (set) pin value. These often depend on the Input or Output status of the pin.
+    - `operator bool`, `get()`, and `getInputValue()` will all get the *input* value of the pin.
+      - The value is only guaranteed to be valid for pins that are currently configured as inputs.
+      - See `Motate::OutputPin<`_`N`_`>`, where `get()` has been changed to `getOutputValue()`.
+    - `getOutputValue()` will get the *output* value of the pin. 
+      - The value is only guaranteed to be valid for pins that are currently configured to be outputs.
