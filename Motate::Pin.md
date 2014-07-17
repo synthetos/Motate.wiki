@@ -43,6 +43,7 @@ As with all Motate top-level headers, that header will locate the correct header
   - [`void pin_object.operator=(const bool value)`](#pin_write)
   - [`void pin_object.write(const bool value)`](#pin_write)
   - [`void pin_object.set()`](#pin_set)
+  - [`void pin_object.toggle()`](#pin_toggle)
 
 
 ## Creating a `Motate::Pin` object
@@ -75,7 +76,8 @@ The `PinOptions` constants that can be used as bit masks during pin initilizatio
 
 ## Setting the pin value
 
-<a name="pin_write"></a>```c++
+<a name="pin_write"></a>
+```c++
 void pin_object.operator=(const bool value)
 void pin_object.write(const bool value)
 ```
@@ -89,20 +91,23 @@ void pin_object.write(const bool value)
     ```
 
 
-<a name="pin_set"></a>```c++
+<a name="pin_set"></a>
+```c++
 void pin_object.set()
 ```
 
   - Set the pin to a high value. Equivaluent to `pin_object.write(true)`.
 
 
-<a name="pin_clear"></a>```c++
+<a name="pin_clear"></a>
+```c++
 void pin_object.clear()
 ```
 
   - Clears the pin to a low value. Equivaluent to `pin_object.write(false)`.
 
 
+<a name="pin_toggle"></a>
 ```c++
 void pin_object.toggle()
 ```
