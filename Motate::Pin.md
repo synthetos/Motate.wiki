@@ -141,16 +141,17 @@ uint32_t getOutputValue()
     - **Warning:** This interrupt will continue to fire as long as it is enabled and the pin has a high level, effectively preventing the processor from running other code.
   
   
-  - `kPinInterruptOnSoftwareTrigger` - This is a special setting to enable the interrupt hardware (timers, etc), but not set a specific hardware interrupt trigger.
+  - **`kPinInterruptOnSoftwareTrigger`** - This is a special setting to enable the interrupt hardware (timers, etc), but not set a specific hardware interrupt trigger.
   
   
-  - ```c++
-  kPinInterruptPriorityHighest
-  kPinInterruptPriorityHigh
-  kPinInterruptPriorityMedium
-  kPinInterruptPriorityLow
-  kPinInterruptPriorityLowest
-  ```
+  - **Interrupt priority level options:**
+    ```c++
+    kPinInterruptPriorityHighest
+    kPinInterruptPriorityHigh
+    kPinInterruptPriorityMedium
+    kPinInterruptPriorityLow
+    kPinInterruptPriorityLowest
+    ```
     - On architectures that supports it, set the level of priority of the interrupt.
     - On most architectures, this changes the level of interrupt priority for *all* interrupts that share that port.
     - On some architectures there are fewer levels, so `kPinInterruptPriorityHighest` and `kPinInterruptPriorityHigh` may indicate the same priority, for example.
