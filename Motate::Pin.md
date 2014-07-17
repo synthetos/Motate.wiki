@@ -8,9 +8,26 @@ To manipulate GPIO (General-Purpose Input/Output) pins, you need the `Motate::Pi
 
 To use `Motate::Pin` objects include the `MotatePins.h` header.
 
-```c++
-#include "MotatePins.h"
-```
+## Example
+
+  ```c++
+  #include "MotatePins.h"
+  
+  Motate::Pin<9> led1 {kOutput};
+  Motate::Pin<10> led2 {kOutput};
+  Motate::Pin<11> button {kInput, kPullUp};
+
+  void loop() {
+    if (button) {
+      led1 = true;
+      led2 = false;
+    } else {
+      led1 = false;
+      led2 = true;
+    }
+  }
+
+  ```
 
 As with all Motate top-level headers, that header will locate the correct header for the curent platform, as long as it is supported.
 
@@ -54,3 +71,5 @@ The `PinInterruptOptions` constants that can be used as bit masks to the `setInt
     - **Warning:** This interrupt will continue to fire as long as it is enabled and the pin has a low level, effectively preventing the processor from running other code.
   - `kPinInterruptOnHighLevel` - Enable interrupts on a high-level of the pin.
     - **Warning:** This interrupt will continue to fire as long as it is enabled and the pin has a high level, effectively preventing the processor from running other code.
+
+## `Motate::InputPin` interface
