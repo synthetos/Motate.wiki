@@ -50,17 +50,17 @@ If `PinMode` is either missing or `kUnchanged` then the pin registers will *not*
 
 The `PinMode` constants that can be used during pin initilization or the `setMode(`**`PinMode`**`)` method are as follows:
 
-  - `kUnchanged` - Do not change the regiseters of the pin during initilization. Useful for creating an alias object of a pin that may have already been created elsewhere.
-  - `kOutput` - The pin will be set up as an output. Any clocks or peripheral switches that are no longer needed when the pin goes from Input to Output will be disabled automatically.
-  - `kInput` - The pin will be set up as an input. Any clocks or peripheral switches that need to be enabled for input will be enabled.
+  - **`kUnchanged`** - Do not change the regiseters of the pin during initilization. Useful for creating an alias object of a pin that may have already been created elsewhere.
+  - **`kOutput`** - The pin will be set up as an output. Any clocks or peripheral switches that are no longer needed when the pin goes from Input to Output will be disabled automatically.
+  - **`kInput`** - The pin will be set up as an input. Any clocks or peripheral switches that need to be enabled for input will be enabled.
 
 #### `PinOptions` constants
 
 The `PinOptions` constants that can be used as bit masks during pin initilization or the `setOptions(`**`PinOptions`**`)` method are as follows:
 
-  - `kNormal` - Do not change anything.
-  - `kTotem` - An alias of `kNormal`.
-  - `kPullUp` - Enable the pull-up resister of the pin (if available). If the pin doesn't have a pull-up, there will be no indication of it.
+  - **`kNormal`** - Do not change anything.
+  - **`kTotem`** - An alias of `kNormal`.
+  - **`kPullUp`** - Enable the pull-up resister of the pin (if available). If the pin doesn't have a pull-up, there will be no indication of it.
 
 
 ## Setting the pin value
@@ -118,9 +118,9 @@ uint32_t getOutputValue()
 
 ## Setting up and handling pin interrupts
 
-  ```c++
-  void setInterrupts(const uint32_t interrupts)
-  ```
+```c++
+void setInterrupts(const uint32_t interrupts)
+```
 
   - Turn on or off the interrupts for this pin, if they are supported by the architecture and for this specific pin.
   - Use a bit-mask of the options available to set the interrupts value. For example:
@@ -152,7 +152,8 @@ uint32_t getOutputValue()
     kPinInterruptPriorityLow
     kPinInterruptPriorityLowest
     ```
-    - On architectures that supports it, set the level of priority of the interrupt.
+    - On architectures that support it, these set the level of priority of the interrupt. Higher priority interrupts will interrupt lower priority interrupts.
+    - On architectures that don't support priority levels, these options have no effect.
     - On most architectures, this changes the level of interrupt priority for *all* interrupts that share that port.
     - On some architectures there are fewer levels, so `kPinInterruptPriorityHighest` and `kPinInterruptPriorityHigh` may indicate the same priority, for example.
 
