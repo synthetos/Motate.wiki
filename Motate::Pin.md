@@ -92,9 +92,9 @@ void write(const bool value)
 
 ```c++
 operator bool()
-uintX_t get()
-uintX_t getInputValue()
-uintX_t getOutputValue()
+uint32_t get()
+uint32_t getInputValue()
+uint32_t getOutputValue()
 ```
 
   - The functions provide various ways to retrieve the pins value.
