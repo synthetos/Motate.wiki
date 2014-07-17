@@ -131,33 +131,35 @@ uint32_t getOutputValue()
 
 #### `PinInterruptOptions` constants
 
-  - `kPinInterruptsOff` - Disable interrupts on this pin.
-  - `kPinInterruptOnChange` - Enable interrupts on pin level changes.
-  - `kPinInterruptOnRisingEdge` - Enable interrupts on low-to-high level.
-  - `kPinInterruptOnFallingEdge` - Enable interrupts on high-to-low level.
-  - `kPinInterruptOnLowLevel` - Enable interrupts on a low-level of the pin.
+  - **`kPinInterruptsOff`** - Disable interrupts on this pin.
+  - **`kPinInterruptOnChange`** - Enable interrupts on pin level changes.
+  - **`kPinInterruptOnRisingEdge`** - Enable interrupts on low-to-high level.
+  - **`kPinInterruptOnFallingEdge`** - Enable interrupts on high-to-low level.
+  - **`kPinInterruptOnLowLevel`** - Enable interrupts on a low-level of the pin.
     - **Warning:** This interrupt will continue to fire as long as it is enabled and the pin has a low level, effectively preventing the processor from running other code.
-  - `kPinInterruptOnHighLevel` - Enable interrupts on a high-level of the pin.
+  - **`kPinInterruptOnHighLevel`** - Enable interrupts on a high-level of the pin.
     - **Warning:** This interrupt will continue to fire as long as it is enabled and the pin has a high level, effectively preventing the processor from running other code.
   
   
   - `kPinInterruptOnSoftwareTrigger` - This is a special setting to enable the interrupt hardware (timers, etc), but not set a specific hardware interrupt trigger.
   
   
-  - `kPinInterruptPriorityHighest`
-  - `kPinInterruptPriorityHigh`
-  - `kPinInterruptPriorityMedium`
-  - `kPinInterruptPriorityLow`
-  - `kPinInterruptPriorityLowest`
+  - ```c++
+  kPinInterruptPriorityHighest
+  kPinInterruptPriorityHigh
+  kPinInterruptPriorityMedium
+  kPinInterruptPriorityLow
+  kPinInterruptPriorityLowest
+  ```
     - On architectures that supports it, set the level of priority of the interrupt.
     - On most architectures, this changes the level of interrupt priority for *all* interrupts that share that port.
     - On some architectures there are fewer levels, so `kPinInterruptPriorityHighest` and `kPinInterruptPriorityHigh` may indicate the same priority, for example.
 
-  ```c++
-  MOTATE_PIN_INTERRUPT(pin_number) {
-    // Insert your code here
-  }
-  ```
+```c++
+MOTATE_PIN_INTERRUPT(pin_number) {
+  // Insert your code here
+}
+```
 
   - When an interrupt for `pin_number` is handled, the user-defined function is executed.
   - Care should be taken that this does not interfere with other code that may be running at a lower priority level, such as normal code (which runs at a level below the "lowest"), since it will literally interrupt that code.
