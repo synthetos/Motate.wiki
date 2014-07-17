@@ -51,7 +51,7 @@ As with all Motate top-level headers, that header will locate the correct header
 ## Creating a `Motate::Pin` object
 
 
-The full interface to create a `Motate::Pin<`_`N`_`>` object, which should **always** be considered to be a global:
+The full interface to create a `Motate::Pin<`_`pin_number`_`>` object, which should **always** be considered to be a global:
 
 ```c++
 Motate::Pin<pin_number>  pin_name  {PinMode, PinOptions};
@@ -59,7 +59,22 @@ Motate::Pin<pin_number>  pin_name  {PinMode};  // PinOptions defaults to kNormal
 Motate::Pin<pin_number>  pin_name; // Not recommended - doesn't fully configure the pin
 ```
 
-**`PinMode`** and **`PinOptions`** are optional.
+  - **`pin_number`** is the name of a typedef, and must be a compile-time constant integer.
+    - Any value that the compiler can convert to `const uint8_t` will work as a `pin_number`.
+    - It is better to use a `pin_number` variable placed before the pin declaration or in a header file than to use a `#define`.
+    
+    ```c++
+    // Both of the following will be compiled away:
+    pin_number kRelayPinNumber = 13; // GOOD
+    #define RELAY_PIN_NUMBER 13 // BAD -- the compiler can't optimize on this as well
+    
+    // Later, the pin_number can be used as follows:
+    Motate::Pin<kRelayPinNumber>  relayPin  {kOutput};
+    ```
+    
+    - The naming convention is to use `k`*`CamelCaseName`*`PinNumber` for the pin number, and *`camelCase`*`Pin` (with the first letter lowercased) for the pin object itself.
+
+  - **`PinMode`** and **`PinOptions`** are both optional -- but since this is C++ you have to have a `PinMode` value to provide a `PinOptions` value. (`PinMode` constant `kUnchanged` is useful for the case where you're rather not change the `PinMode`.)
 
 If `PinMode` is either missing or `kUnchanged` then the pin registers will *not* be setup. They can, however, be setup at runtime with a call to [`pin_name.setMode(PinMode)`](#pin_setmode) with the same `PinMode` options.
 
