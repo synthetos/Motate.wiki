@@ -179,33 +179,33 @@ Motate::GPIOIRQPin<pin_number>  pin_name  {PinOptions};
     pin_object.setInterrupts(kPinInterruptOnChange|kPinInterruptPriorityHigh);
     ```
 
-  #### `PinInterruptOptions` constants
+#### `PinInterruptOptions` constants
 
-    - **`kPinInterruptsOff`** - Disable interrupts on this pin.
-    - **`kPinInterruptOnChange`** - Enable interrupts on pin level changes.
-    - **`kPinInterruptOnRisingEdge`** - Enable interrupts on low-to-high level.
-    - **`kPinInterruptOnFallingEdge`** - Enable interrupts on high-to-low level.
-    - **`kPinInterruptOnLowLevel`** - Enable interrupts on a low-level of the pin.
-      - **Warning:** This interrupt will continue to fire as long as it is enabled and the pin has a low level, effectively preventing the processor from running other code.
-    - **`kPinInterruptOnHighLevel`** - Enable interrupts on a high-level of the pin.
-      - **Warning:** This interrupt will continue to fire as long as it is enabled and the pin has a high level, effectively preventing the processor from running other code.
-  
-  
-    - **`kPinInterruptOnSoftwareTrigger`** - This is a special setting to enable the interrupt hardware (timers, etc), but not set a specific hardware interrupt trigger.
-  
-  
-    - **Interrupt priority level options:**
-      ```c++
-      kPinInterruptPriorityHighest
-      kPinInterruptPriorityHigh
-      kPinInterruptPriorityMedium
-      kPinInterruptPriorityLow
-      kPinInterruptPriorityLowest
-      ```
-      - On architectures that support it, these set the level of priority of the interrupt. Higher priority interrupts will interrupt lower priority interrupts.
-      - On architectures that don't support priority levels, these options have no effect.
-      - On most architectures, this changes the level of interrupt priority for *all* interrupts that share that port.
-      - On some architectures there are fewer levels, so `kPinInterruptPriorityHighest` and `kPinInterruptPriorityHigh` may indicate the same priority, for example.
+  - **`kPinInterruptsOff`** - Disable interrupts on this pin.
+  - **`kPinInterruptOnChange`** - Enable interrupts on pin level changes.
+  - **`kPinInterruptOnRisingEdge`** - Enable interrupts on low-to-high level.
+  - **`kPinInterruptOnFallingEdge`** - Enable interrupts on high-to-low level.
+  - **`kPinInterruptOnLowLevel`** - Enable interrupts on a low-level of the pin.
+    - **Warning:** This interrupt will continue to fire as long as it is enabled and the pin has a low level, effectively preventing the processor from running other code.
+  - **`kPinInterruptOnHighLevel`** - Enable interrupts on a high-level of the pin.
+    - **Warning:** This interrupt will continue to fire as long as it is enabled and the pin has a high level, effectively preventing the processor from running other code.
+
+
+  - **`kPinInterruptOnSoftwareTrigger`** - This is a special setting to enable the interrupt hardware (timers, etc), but not set a specific hardware interrupt trigger.
+
+
+  - **Interrupt priority level options:**
+    ```c++
+    kPinInterruptPriorityHighest
+    kPinInterruptPriorityHigh
+    kPinInterruptPriorityMedium
+    kPinInterruptPriorityLow
+    kPinInterruptPriorityLowest
+    ```
+    - On architectures that support it, these set the level of priority of the interrupt. Higher priority interrupts will interrupt lower priority interrupts.
+    - On architectures that don't support priority levels, these options have no effect.
+    - On most architectures, this changes the level of interrupt priority for *all* interrupts that share that port.
+    - On some architectures there are fewer levels, so `kPinInterruptPriorityHighest` and `kPinInterruptPriorityHigh` may indicate the same priority, for example.
 
 <a name="pin_gpioirqpin_makeinterrupt"></a>
   ```c++
@@ -214,10 +214,10 @@ Motate::GPIOIRQPin<pin_number>  pin_name  {PinOptions};
   }
   ```
 
-    - When an interrupt for `pin_number` is handled, the user-defined function is executed.
-    - Care should be taken that this does not interfere with other code that may be running at a lower priority level, such as normal code (which runs at a level below the "lowest"), since it will literally interrupt that code.
-    - There is no return value. When this function ends (or returns) then the code that was interrupted will be handled.
-    - For `HighLevel` or `LowLevel` interrupts, it is recommended that you call `setInterrupts()` to change or disable the interrupts, or this function will start again immediately after it exits as long as the pin is held at the high/low trigger level.
+  - When an interrupt for `pin_number` is handled, the user-defined function is executed.
+  - Care should be taken that this does not interfere with other code that may be running at a lower priority level, such as normal code (which runs at a level below the "lowest"), since it will literally interrupt that code.
+  - There is no return value. When this function ends (or returns) then the code that was interrupted will be handled.
+  - For `HighLevel` or `LowLevel` interrupts, it is recommended that you call `setInterrupts()` to change or disable the interrupts, or this function will start again immediately after it exits as long as the pin is held at the high/low trigger level.
 
 
 ## Pin configuration
