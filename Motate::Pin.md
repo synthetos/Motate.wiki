@@ -4,6 +4,8 @@
 
 To manipulate GPIO (General-Purpose Input/Output) pins, you use `Motate::Pin<>` objects.
 
+[[include:_MotatePin_toc.md]]
+
 ## Header
 
 To use `Motate::Pin` objects include the `MotatePins.h` header.
@@ -34,31 +36,6 @@ As with all Motate top-level headers, that header will locate the correct header
 ## `Motate::Pin` interface
 
 `Motate::Pin<`_`N`_`>` is a _type_ in C++, like `int` and `char`. `Motate::Pin<0>` and `Motate::Pin<1>` are distinct types, and you can not cast from one `Motate::Pin<`_`N`_`>` type to another.
-
-  - [`Motate::Pin<pin_number>  pin_name  {PinMode, PinOptions};`](#creating-a-motatepin-object)'
-    - [Pin configuration](#pin-configuration)
-      - [`void pin_object.setMode(PinMode)`](#pin_setmode)
-        - [`PinMode` constants](#pinmode-constants)
-      - [`void pin_object.setOptions(PinOptions)`](#pin_setoptions)
-        - [`PinOptions` constants](#pinoptions-constants)
-    - [Specific `Motate::Pin` variants](#specific-motatepin-variants)
-      - [`Motate::InputPin<pin_number>  pin_name  {PinOptions};`](#pin_inputpin)'
-      - [`Motate::OutputPin<pin_number>  pin_name  {PinOptions};`](#pin_outputpin)'
-      - [`Motate::PWMPin<pin_number>  pin_name  {PinOptions};`](#pin_pwmpin)'
-    - [Setting pin outputs](#setting-pin-outputs)
-      - [`void pin_object.operator=(const bool value)`](#pin_write)
-      - [`void pin_object.write(const bool value)`](#pin_write)
-      - [`void pin_object.set()`](#pin_set)
-      - [`void pin_object.clear()`](#pin_clear)
-      - [`void pin_object.toggle()`](#pin_toggle)
-    - [Getting pin values](#getting-pin-values)
-      - [`operator bool()`](#pin_get)
-      - [`uint32_t pin_object.get()`](#pin_get)
-      - [`uint32_t pin_object.getInputValue()`](#pin_get)
-      - [`uint32_t pin_object.getOutputValue()`](#pin_get)
-    - [Setting up and handling pin interrupts](#setting-up-and-handling-pin-interrupts)
-      - [`void pin_object.setInterrupts(const uint32_t interrupts)`](#pin_setinterrupts)
-
 
 ## Creating a `Motate::Pin` object
 
@@ -163,8 +140,8 @@ void pin_object.operator=(const bool value)
 void pin_object.write(const bool value)
 ```
 
-  - Set the pin high if the value is `true`, and low if the value is `false`.
-  - These two operation are equivalent:
+  - Set the pin **high** if the provided value is `true`, and **low** if the value is `false`.
+  - These two operations are equivalent:
 
     ```c++
       pin_object = true;
@@ -195,7 +172,7 @@ void pin_object.clear()
 void pin_object.toggle()
 ```
 
-  - Inverts the value of the pin - high-to-low or low-to-high. Equivaluent to `pin = !pin`, except in that it will be optimized to take advantage of any hardware pin-toggling facilities.
+  - Inverts the value of the pin - high-to-low or low-to-high. Equivaluent to `pin = !pin`, except that `toggle()` is be optimized to take advantage of any available hardware pin-toggling facilities.
 
 ## Getting pin values
 
