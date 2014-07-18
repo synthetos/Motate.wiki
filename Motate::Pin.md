@@ -2,7 +2,7 @@
 
 To manipulate GPIO (General-Purpose Input/Output) pins, you use `Motate::Pin<>` objects.
 
-  - [**Motate::Pin<pin_number>  pin_name  {PinMode, PinOptions};**](#creating-a-motatepin-object)
+  - [_`Motate::Pin<pin_number>  pin_name  {PinMode, PinOptions};`_](#creating-a-motatepin-object)
     - [Pin configuration](#pin-configuration)
       - [**void pin_object.setMode(PinMode)**](#pin_setmode)
         - [`PinMode` constants](#pinmode-constants)
