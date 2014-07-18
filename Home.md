@@ -1,5 +1,3 @@
-![Motate Logo](wiki/images/Motate-Logo-1.png)
-
 # What is Motate?
 
 Motate is a bare-metal framework for multiple processor architectures. Motate is designed to be both easy-to-use (and thus easy to maintain) while at the same time being as high-performance as possible asross all supported architectures.
