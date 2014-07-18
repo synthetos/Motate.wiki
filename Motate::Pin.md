@@ -1,4 +1,4 @@
-#`Motate::Pin`
+![Motate Logo](/images/Motate-Logo-1.png)
 
 To manipulate GPIO (General-Purpose Input/Output) pins, you use `Motate::Pin<>` objects.
 
