@@ -370,17 +370,17 @@ Some architectures have a limited number of pins that can generate pin-change in
   
 Since `Motate::Pin` objects are static stateless objects that provide an interface to hardware registers, it's problematic to define mutiple objects for the same pin. Here are some pointers for where to define and use them:
 
-   - If the `Motate::Pin` object is to be directly used from within **one file only**, then you can define the object in that file (outside of any functions definitions) and then you can use it in functions. You can refer to those functions from other files as you would normally by declaring the functions in a header and including that header in any .cpp file that uses those functions.
-   
-     ```c++
-     Motate::Pin<kRelayPinNumber>  relayPin  {kOutput};
-   
-     void flipTheRelay() {
-       relayPin.toggle();
-     }
-     ```
+  - If the `Motate::Pin` object is to be directly used from within **one file only**, then you can define the object in that file (outside of any functions definitions) and then you can use it in functions. You can refer to those functions from other files as you would normally by declaring the functions in a header and including that header in any .cpp file that uses those functions.
 
-   - It's not ideal, but if the `Motate::Pin` object is to be **directly** used from within **multiple files**, then you must define the object as `extern` (and without the initilizer) in a header file that is included in all the places that that the object will be used. Then, in **one compiled file** you place the definition without the extern.
+    ```c++
+    Motate::Pin<kRelayPinNumber>  relayPin  {kOutput};
+
+    void flipTheRelay() {
+     relayPin.toggle();
+    }
+    ```
+
+  - It's not ideal, but if the `Motate::Pin` object is to be **directly** used from within **multiple files**, then you must define the object as `extern` (and without the initilizer) in a header file that is included in all the places that that the object will be used. Then, in **one compiled file** you place the definition without the extern.
 
     ```c++
     // -- File "relay.h"
@@ -398,7 +398,7 @@ Since `Motate::Pin` objects are static stateless objects that provide an interfa
     // Now we actually define it
     // Note that "extern" is missing, and we have the {initializer}
     Motate::Pin<kRelayPinNumber>  relayPin {kOutput};
-    
+
     // And we can, of course, use the relayPin in this file as well:
     void initRelay() {
       relayPin.clear();
@@ -408,7 +408,7 @@ Since `Motate::Pin` objects are static stateless objects that provide an interfa
     // -- File "controller.cpp"
     // Now we can use the pin from any .cpp file that includes "relay.h"
     #include "relay.h"
-    
+
     // later...
     void turnTheRobot() {
       // ...
@@ -417,78 +417,78 @@ Since `Motate::Pin` objects are static stateless objects that provide an interfa
     }
     ```
   
-  - If one or more `Motate::Pin` objects are to be part of another object type, care must be taken to ensure that that object represents a distinct type. All objects of that type must be given the same care to not multiply define it as a `Motate::Pin` object.
-  
-    - The other object type could declare the pins as `static`, if all objects of that type will use the *same pins*. This is useful for wrapping one or more pins with methods to provide logic that makes sense with those specific pins.
-    - Note that there is no way to make multiple objects of this type without templating the type.
-    - It's merely a matter of syntax as to whether the methods are static or not. In the following example, both versions should compile to the same machine language.
-  
-    ```c++
-      struct shared_button_pin_t {
-        static Motate::Pin<kSharedRedButtonPinNumber> redButtonPin {kInput};
-        static Motate::Pin<kSharedBlueButtonPinNumber> blueButtonPin {kInput};
-        bool areBothButtonsPushed() {
-          return (redButtonPin && blueButtonPin);
-        };
+- If one or more `Motate::Pin` objects are to be part of another object type, care must be taken to ensure that that object represents a distinct type. All objects of that type must be given the same care to not multiply define it as a `Motate::Pin` object.
 
-        static bool areBothButtonsPushedStatic() {
-          return (redButtonPin && blueButtonPin);
-        };
+  - The other object type could declare the pins as `static`, if all objects of that type will use the *same pins*. This is useful for wrapping one or more pins with methods to provide logic that makes sense with those specific pins.
+  - Note that there is no way to make multiple objects of this type without templating the type.
+  - It's merely a matter of syntax as to whether the methods are static or not. In the following example, both versions should compile to the same machine language.
+
+  ```c++
+    struct shared_button_pin_t {
+      static Motate::Pin<kSharedRedButtonPinNumber> redButtonPin {kInput};
+      static Motate::Pin<kSharedBlueButtonPinNumber> blueButtonPin {kInput};
+      bool areBothButtonsPushed() {
+        return (redButtonPin && blueButtonPin);
       };
-      
-      shared_button_pin_t shared_button; // Only necessary for the non-static functions
-      
-      void main() {
-        if (shared_button.areBothButtonsPushed()) {
-          //...
-        }
-        
-        //OR, to use the static version, we don't need the object
 
-        if (shared_button_pin_t::areBothButtonsPushed()) {
-          //...
-        }
-      }
-    ```
-  
-  - The alternative is to create a templated type that takes either the entire pin type or pin_numbers as template parameters:
-
-    ```c++
-    template<pin_number step_pin_number, pin_number dir_pin_number, pin_number enable_pin_number>
-    struct stepper_t {
-        Motate::Pin<step_pin_number> step_pin; // NO initilizers here!
-        Motate::Pin<dir_pin_number> dir_pin;
-        Motate::Pin<enable_pin_number> enable_pin;
-
-        // We need to intialize them in the constructor of the object
-        stepper_t() : step_pin {kOutput}, dir_pin {kOutput}, enable_pin {kOutput}
-        {
-            // intialization here
-        }
-
-        // No we can create methods that use those pins
-        void enable(bool doEnable) {
-            enable_pin.write(!doEnable);
-        }
-
-        // functions to step and set direction as well
+      static bool areBothButtonsPushedStatic() {
+        return (redButtonPin && blueButtonPin);
+      };
     };
-
-    // These three variables can be set in a separate header:
-    pin_number kMotor0StepPinNumber = 0;
-    pin_number kMotor0DirPinNumber = 1;
-    pin_number kMotor0EnablePinNumber = 2;
-
-    // Now we can create a stepper object and specify the pin numbers
-    //  as part of the template parameters:
-    stepper_t<kMotor0StepPinNumber, kMotor0DirPinNumber, kMotor0EnablePinNumber> stepper0;
-
-    // Assuming kMotor1StepPinNumber, kMotor1DirPinNumber, and kMotor1EnablePinNumber are
-    //  already setup somewhere else as well.
-    stepper_t<kMotor1StepPinNumber, kMotor1DirPinNumber, kMotor1EnablePinNumber> stepper1;
     
-    // In a function, we can now use them:
-    stepper0.enable(true);
-    stepper1.enable(false);
-    ```
+    shared_button_pin_t shared_button; // Only necessary for the non-static functions
+    
+    void main() {
+      if (shared_button.areBothButtonsPushed()) {
+        //...
+      }
+      
+      //OR, to use the static version, we don't need the object
+
+      if (shared_button_pin_t::areBothButtonsPushed()) {
+        //...
+      }
+    }
+  ```
+
+- The alternative is to create a templated type that takes either the entire pin type or pin_numbers as template parameters:
+
+  ```c++
+  template<pin_number step_pin_number, pin_number dir_pin_number, pin_number enable_pin_number>
+  struct stepper_t {
+      Motate::Pin<step_pin_number> step_pin; // NO initilizers here!
+      Motate::Pin<dir_pin_number> dir_pin;
+      Motate::Pin<enable_pin_number> enable_pin;
+
+      // We need to intialize them in the constructor of the object
+      stepper_t() : step_pin {kOutput}, dir_pin {kOutput}, enable_pin {kOutput}
+      {
+          // intialization here
+      }
+
+      // No we can create methods that use those pins
+      void enable(bool doEnable) {
+          enable_pin.write(!doEnable);
+      }
+
+      // functions to step and set direction as well
+  };
+
+  // These three variables can be set in a separate header:
+  pin_number kMotor0StepPinNumber = 0;
+  pin_number kMotor0DirPinNumber = 1;
+  pin_number kMotor0EnablePinNumber = 2;
+
+  // Now we can create a stepper object and specify the pin numbers
+  //  as part of the template parameters:
+  stepper_t<kMotor0StepPinNumber, kMotor0DirPinNumber, kMotor0EnablePinNumber> stepper0;
+
+  // Assuming kMotor1StepPinNumber, kMotor1DirPinNumber, and kMotor1EnablePinNumber are
+  //  already setup somewhere else as well.
+  stepper_t<kMotor1StepPinNumber, kMotor1DirPinNumber, kMotor1EnablePinNumber> stepper1;
+  
+  // In a function, we can now use them:
+  stepper0.enable(true);
+  stepper1.enable(false);
+  ```
 
