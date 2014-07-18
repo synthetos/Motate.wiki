@@ -2,14 +2,11 @@
 
 To manipulate GPIO (General-Purpose Input/Output) pins, you use `Motate::Pin<>` objects.
 
-
-  - [`Creating Motate::Pin (and subclass) objects`](#creating-motatepin-and-subclass-objects)
+  - [Creating Motate::Pin (and subclass) objects](#creating-motatepin-and-subclass-objects)
   - [`Motate::Pin<pin_number>`](#pin)
     - [Pin configuration](#pin-configuration)
       - [`void pin_object.setMode(PinMode)`](#pin_setmode)
-        - [`PinMode` constants](#pinmode-constants)
       - [`void pin_object.setOptions(PinOptions)`](#pin_setoptions)
-        - [`PinOptions` constants](#pinoptions-constants)
     - [Setting pin outputs](#setting-pin-outputs)
       - [`void pin_object.operator=(const bool value)`](#pin_write)
       - [`void pin_object.write(const bool value)`](#pin_write)
@@ -33,14 +30,13 @@ To manipulate GPIO (General-Purpose Input/Output) pins, you use `Motate::Pin<>` 
     - [`pwmpin_object.canPWM()`](#pwmpin_canpwm)
   - [`Motate::IRQPin<pin_number>`](#pin_gpioirqpin)
     - [`void pin_object.setInterrupts(const uint32_t interrupts)`](#pin_setinterrupts)
-      - [`PinInterruptOptions` constants](#pininterruptoptions-constants)
     - [`MOTATE_PIN_INTERRUPT(pin_number) {...}`](#pin_gpioirqpin_makeinterrupt)
   - [Setting up and handling pin interrupts](#setting-up-and-handling-pin-interrupts)
-  - [Defining and using `Motate::Pin` objects](#defining-and-using-motatepin-objects-in-projects)
+  - [Defining and using `Motate::Pin` objects](#defining-and-using-motatepin-objects)
 
 # Creating Motate::Pin (and subclass) objects
 
-To use `Motate::Pin` objects include the `MotatePins.h` header, and declare file-global `Motate::Pin` objects. Then they will available for use in functions.
+To use `Motate::Pin` objects include the `MotatePins.h` header, and declare file-global `Motate::Pin` objects. Then they will then be available for use in functions.
 
   ```c++
   #include "MotatePins.h"
@@ -61,9 +57,9 @@ To use `Motate::Pin` objects include the `MotatePins.h` header, and declare file
 
   ```
 
-`Motate::Pin<`**`pin_number`**`>` is a _type_ in C++, like `int` and `char`. So, `Motate::Pin<`**`0`**`>` and `Motate::Pin<`**`1`**`>` are distinct types, and you can not cast from one `Motate::Pin<`**`pin_number`**`>` type to another.
+`Motate::Pin<`**`pin_number`**`>` is a _type_ in C++, like `int` and `char`. This means that, `Motate::Pin<`**`0`**`>` and `Motate::Pin<`**`1`**`>` are distinct types, and you can not cast from one `Motate::Pin<`**`pin_number`**`>` type to another.
 
-
+Since `Motate::Pin` and subclases are all representing specific hardware objects, it is designed to be impossible to change them at run time. This also means it's impossible to create pin objects, pass pin objects as parameters in functions/methods, etc. See [Defining and using `Motate::Pin` objects](#defining-and-using-motatepin-objects) for more information.
 
 <a name="pin"></a>
 #Motate::Pin<pin_number>
@@ -92,7 +88,7 @@ Motate::Pin<pin_number>  pin_name; // Not recommended - doesn't fully configure 
 
   - If `PinMode` is either missing or `kUnchanged` then the pin registers will *not* be setup. They can, however, be setup at runtime with a call to [`pin_name.setMode(PinMode)`](#pin_setmode) with the same `PinMode` options.
   
-  - **Note:** See the [Defining and using `Motate::Pin` objects in projects](#defining-and-using-motatepin-objects-in-projects) section for imortant information about *where* to define `Motate::Pin` objects as well as how to compose `Motate::Pin` objects into other objects.
+  - **Note:** See the [Defining and using `Motate::Pin` objects in projects](#defining-and-using-motatepin-objects) section for imortant information about *where* to define `Motate::Pin` objects as well as how to compose `Motate::Pin` objects into other objects.
 
 
 ## Pin configuration
@@ -358,11 +354,15 @@ MOTATE_PIN_INTERRUPT(pin_number) {
 Some architectures have a limited number of pins that can generate pin-change interrupts. For this reason, there is a special subclass of `Motate::Pin` for those pins that can: [`Motate::IRQPin`](#pin_gpioirqpin).
 
 
-## Defining and using `Motate::Pin` objects in projects
+## Defining and using `Motate::Pin` objects
   
-Since `Motate::Pin` objects are static stateless objects that provide an interface to hardware registers, it's problematic to define mutiple objects for the same pin. Here are some pointers for where to define and use them:
+Since `Motate::Pin` objects are static stateless objects that provide a convenient interface to hardware registers, it's problematic to define mutiple objects for the same pin.
 
-  - If the `Motate::Pin` object is to be directly used from within **one file only**, then you can define the object in that file (outside of any functions definitions) and then you can use it in functions. You can refer to those functions from other files as you would normally by declaring the functions in a header and including that header in any .cpp file that uses those functions.
+For this reason, along with performance considerations, `Motate::Pin` objects are designed to be impossible to be fundamentally changed at run time -- you cannot make a `Motate::Pin` object represent a different physical pin, for example. This also means it's impossible to create pin objects, pass pin objects as parameters in functions/methods, loop over pin objects by pin number, etc.
+
+### Multi-file project usage tips
+
+  If the `Motate::Pin` object is to be directly used from within **one file only**, then you can define the object in that file (outside of any function definitions) and then you can use it in functions. You can then refer to those functions from other files as you would normally - by declaring the functions in a header and including that header in any .cpp file that uses those functions.
 
     ```c++
     Motate::Pin<kRelayPinNumber>  relayPin  {kOutput};
@@ -372,8 +372,8 @@ Since `Motate::Pin` objects are static stateless objects that provide an interfa
     }
     ```
 
-  - It's not ideal, but if the `Motate::Pin` object is to be **directly** used from within **multiple files**, then you must define the object as `extern` (and without the initilizer) in a header file that is included in all the places that that the object will be used. Then, in **one compiled file** you place the definition without the extern.
-
+  It's not ideal, but if the `Motate::Pin` object is to be **directly** used from within **multiple files**, then you must define the object as `extern` (and without the initilizer) in a header file that is included in all the places that that the object will be used. Then, in **one compiled file** you place the definition without the extern.
+  
     ```c++
     // -- File "relay.h"
     // In the header file
@@ -409,41 +409,72 @@ Since `Motate::Pin` objects are static stateless objects that provide an interfa
     }
     ```
   
-- If one or more `Motate::Pin` objects are to be part of another object type, care must be taken to ensure that that object represents a distinct type. All objects of that type must be given the same care to not multiply define it as a `Motate::Pin` object.
+### Using `Motate::Pin` objects as members of other objects
 
-  - The containing object type could declare the pins as `static`, but only if *all* objects of that containing type will use the *same pins*. This is useful for wrapping one or more pins with methods to provide logic that makes sense with those specific pins.
-  - Note that there is no way to make multiple objects of this type without templating the type, which will be discusses next.
-  - It's merely a matter of syntax as to whether the methods are defined as static or not. In the following example, both versions should compile to the same machine language.
+If one or more `Motate::Pin` objects are to be part of another object type, care must be taken to ensure that that containing object represents a distinct type. All objects of that type must be given the same care to not be multiply defined as `Motate::Pin` objects are.
+
+There are three primary usage patterns: **Class-as-namespace**, **Singleton**, or **Templated Class**.
+
+*Note:* In this case the term "Class" is used, but in the code examples we use `struct`s. In C++, a struct is simply a class where the default access is `public`, where with a class the default is `private.` There's little value in using access restrictions in bare-metal projects.
+
+- **Class-as-namespace**
+  - In the Class-as-namespace pattern, *all* of the members and methods of the class are `static`, and no actual objects of the class are ever instantiated.
+  - In this pattern, the class is merely providing a "namespace" to collect the static methods and members into. At no point are objects of the class ever instatiated.
+  - **Warning**:** If an all-static class uses other all-static classes or is nested in another class (all-static or not), then you may have issues with the optimizer incorrectly "garbage collecting" methods. Use this method sparingly.
 
   ```c++
-    struct shared_button_pin_t {
+    struct SharedButton {
       static Motate::Pin<kSharedRedButtonPinNumber> redButtonPin {kInput};
       static Motate::Pin<kSharedBlueButtonPinNumber> blueButtonPin {kInput};
-      bool areBothButtonsPushed() {
-        return (redButtonPin && blueButtonPin);
-      };
-
-      static bool areBothButtonsPushedStatic() {
+      static bool areBothButtonsPushed() {
         return (redButtonPin && blueButtonPin);
       };
     };
     
-    shared_button_pin_t shared_button; // Only necessary for the non-static functions
-    
     void main() {
-      if (shared_button.areBothButtonsPushed()) {
-        //...
-      }
-      
-      //OR, to use the static version, we don't need the object
-
-      if (shared_button_pin_t::areBothButtonsPushed()) {
+      if (SharedButton::areBothButtonsPushed()) {
         //...
       }
     }
   ```
 
-- Alternatively, you could create a templated type that takes either the entire pin type or pin_numbers as template parameters. In this example, we take the pin numbers as prameters:
+- **Singleton**
+  - In the Singleton pattern, you construct an object that you will only ever create one of.
+    - *Note to C++ purists:* You don't have to make this type a singleton is the strict sense of making the constructor private and creating a static factory method. In fact, that will be rather difficult to do since `Motate::Pin` and many other Motate objects prevent copying. You could with heavy usage of `constexpr` and move semantics, but the value is dubious.
+  - With this method, the singleton is the only object of that type, and contains a compile-time selected set of `Motate::Pin` objects.
+  
+  ```c++
+    struct SharedButton_t {
+      Motate::InputPin<kSharedRedButtonPinNumber> redButtonPin;
+      Motate::Pin<kSharedBlueButtonPinNumber> blueButtonPin; // NO {initilizer list here}!
+      
+      // The initilizer has to placed in the constructor.
+      // Note that we don't need an initilizer for InputPin redButtonPin.
+      SharedButton_t() : blueButtonPin {kInput}
+        {}; // This constructor has no body.
+      // When the constructor has no body, like this one, we could make it constexpr.
+      
+      bool areBothButtonsPushed() {
+        return (redButtonPin && blueButtonPin);
+      };
+    };
+    
+    SharedButton_t shared_button; // We create one and ONLY ONE of these.
+    
+    void main() {
+      if (shared_button.areBothButtonsPushed()) {
+        //...
+      }
+    }
+  ```
+
+- **Templated Class**
+  - With the Templated Class pattern, you use the pin_numbers as template parameters of the new type.
+    - This works for templated types other than `Motate::Pin` as well. Just use the relevant template parameters of those types as parameters to the new type.
+  - All of one templated class with the same parameters should be considered singletons. In the exmple below, `stepper0` and `stepper1` are both singletons that use different pins.
+  - Care should be taken to not use the same pin in two or more different objects - the behavior could become unpredicatable.
+    - If you wish to intentionally use the same pin in multiple singletons, you should define it outside the singleton class and simply utilize the pin as any other global.
+    - If you wish to intentially *define* the same pin in multiple singletons - don't.
 
   ```c++
   template<pin_number step_pin_number,
