@@ -454,7 +454,9 @@ Since `Motate::Pin` objects are static stateless objects that provide an interfa
 - Alternatively, you could create a templated type that takes either the entire pin type or pin_numbers as template parameters. In this example, we take the pin numbers as prameters:
 
   ```c++
-  template<pin_number step_pin_number, pin_number dir_pin_number, pin_number enable_pin_number>
+  template<pin_number step_pin_number,
+           pin_number dir_pin_number,
+           pin_number enable_pin_number>
   struct stepper_t {
       Motate::Pin<step_pin_number> step_pin; // NO initilizers here!
       Motate::Pin<dir_pin_number> dir_pin;
@@ -481,11 +483,15 @@ Since `Motate::Pin` objects are static stateless objects that provide an interfa
 
   // Now we can create a stepper object and specify the pin numbers
   //  as part of the template parameters:
-  stepper_t<kMotor0StepPinNumber, kMotor0DirPinNumber, kMotor0EnablePinNumber> stepper0;
+  stepper_t<kMotor0StepPinNumber,
+            kMotor0DirPinNumber,
+            kMotor0EnablePinNumber> stepper0;
 
-  // Assuming kMotor1StepPinNumber, kMotor1DirPinNumber, and kMotor1EnablePinNumber are
-  //  already setup somewhere else as well.
-  stepper_t<kMotor1StepPinNumber, kMotor1DirPinNumber, kMotor1EnablePinNumber> stepper1;
+  // Assuming kMotor1StepPinNumber, kMotor1DirPinNumber,
+  //  and kMotor1EnablePinNumber are already setup somewhere else as well.
+  stepper_t<kMotor1StepPinNumber,
+            kMotor1DirPinNumber,
+            kMotor1EnablePinNumber> stepper1;
   
   // In a function, we can now use them:
   stepper0.enable(true);
