@@ -1,4 +1,4 @@
-[[wiki/images/Motate-Logo-1.png|float|align=right|width=300px]]
+[[images/Motate-Logo-1.png|float|align=right|width=300px]]
 
 # What is Motate?
 
