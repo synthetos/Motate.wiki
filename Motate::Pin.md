@@ -364,50 +364,50 @@ For this reason, along with performance considerations, `Motate::Pin` objects ar
 
   If the `Motate::Pin` object is to be directly used from within **one file only**, then you can define the object in that file (outside of any function definitions) and then you can use it in functions. You can then refer to those functions from other files as you would normally - by declaring the functions in a header and including that header in any .cpp file that uses those functions.
 
-    ```c++
-    Motate::Pin<kRelayPinNumber>  relayPin  {kOutput};
+  ```c++
+  Motate::Pin<kRelayPinNumber>  relayPin  {kOutput};
 
-    void flipTheRelay() {
-     relayPin.toggle();
-    }
-    ```
+  void flipTheRelay() {
+   relayPin.toggle();
+  }
+  ```
 
   It's not ideal, but if the `Motate::Pin` object is to be **directly** used from within **multiple files**, then you must define the object as `extern` (and without the initilizer) in a header file that is included in all the places that that the object will be used. Then, in **one compiled file** you place the definition without the extern.
   
-    ```c++
-    // -- File "relay.h"
-    // In the header file
-    pin_number kRelayPinNumber = 13; // It's best to have the number be set in one place
-    extern Motate::Pin<kRelayPinNumber>  relayPin;
-    // ^^ extern is vital here
-    //      Do NOT include the {} intializer here ^^^
+  ```c++
+  // -- File "relay.h"
+  // In the header file
+  pin_number kRelayPinNumber = 13; // It's best to have the number be set in one place
+  extern Motate::Pin<kRelayPinNumber>  relayPin;
+  // ^^ extern is vital here
+  //      Do NOT include the {} intializer here ^^^
 
-    // -- File "relay.cpp"
-    // In exactly ONE .cpp file, we actually define and initialize it
-    // At the top of the file, with the includes, we pull in the header
-    #include "relay.h"
+  // -- File "relay.cpp"
+  // In exactly ONE .cpp file, we actually define and initialize it
+  // At the top of the file, with the includes, we pull in the header
+  #include "relay.h"
 
-    // Now we actually define it
-    // Note that "extern" is missing, and we have the {initializer}
-    Motate::Pin<kRelayPinNumber>  relayPin {kOutput};
+  // Now we actually define it
+  // Note that "extern" is missing, and we have the {initializer}
+  Motate::Pin<kRelayPinNumber>  relayPin {kOutput};
 
-    // And we can, of course, use the relayPin in this file as well:
-    void initRelay() {
-      relayPin.clear();
-    }
+  // And we can, of course, use the relayPin in this file as well:
+  void initRelay() {
+    relayPin.clear();
+  }
 
 
-    // -- File "controller.cpp"
-    // Now we can use the pin from any .cpp file that includes "relay.h"
-    #include "relay.h"
+  // -- File "controller.cpp"
+  // Now we can use the pin from any .cpp file that includes "relay.h"
+  #include "relay.h"
 
-    // later...
-    void turnTheRobot() {
-      // ...
-      relayPin.toggle();
-      // ...
-    }
-    ```
+  // later...
+  void turnTheRobot() {
+    // ...
+    relayPin.toggle();
+    // ...
+  }
+  ```
   
 ### Using `Motate::Pin` objects as members of other objects
 
@@ -473,8 +473,8 @@ There are three primary usage patterns: **Class-as-namespace**, **Singleton**, o
     - This works for templated types other than `Motate::Pin` as well. Just use the relevant template parameters of those types as parameters to the new type.
   - All of one templated class with the same parameters should be considered singletons. In the exmple below, `stepper0` and `stepper1` are both singletons that use different pins.
   - Care should be taken to not use the same pin in two or more different objects - the behavior could become unpredicatable.
-    - If you wish to intentionally use the same pin in multiple singletons, you should define it outside the singleton class and simply utilize the pin as any other global.
-    - If you wish to intentially *define* the same pin in multiple singletons - don't.
+    - If you wish to intentionally use the same pin in multiple singletons, you should define it outside the singleton class and simply utilize the pin as any other global. For complex cases, create a second templated type that is utilized as a group.
+    - If you wish to intentially *define* the same pin in multiple singletons - **don't**.
 
   ```c++
   template<pin_number step_pin_number,
