@@ -419,9 +419,9 @@ Since `Motate::Pin` objects are static stateless objects that provide an interfa
   
 - If one or more `Motate::Pin` objects are to be part of another object type, care must be taken to ensure that that object represents a distinct type. All objects of that type must be given the same care to not multiply define it as a `Motate::Pin` object.
 
-  - The other object type could declare the pins as `static`, if all objects of that type will use the *same pins*. This is useful for wrapping one or more pins with methods to provide logic that makes sense with those specific pins.
-  - Note that there is no way to make multiple objects of this type without templating the type.
-  - It's merely a matter of syntax as to whether the methods are static or not. In the following example, both versions should compile to the same machine language.
+  - The containing object type could declare the pins as `static`, but only if *all* objects of that containing type will use the *same pins*. This is useful for wrapping one or more pins with methods to provide logic that makes sense with those specific pins.
+  - Note that there is no way to make multiple objects of this type without templating the type, which will be discusses next.
+  - It's merely a matter of syntax as to whether the methods are defined as static or not. In the following example, both versions should compile to the same machine language.
 
   ```c++
     struct shared_button_pin_t {
@@ -451,7 +451,7 @@ Since `Motate::Pin` objects are static stateless objects that provide an interfa
     }
   ```
 
-- The alternative is to create a templated type that takes either the entire pin type or pin_numbers as template parameters:
+- Alternatively, you could create a templated type that takes either the entire pin type or pin_numbers as template parameters. In this example, we take the pin numbers as prameters:
 
   ```c++
   template<pin_number step_pin_number, pin_number dir_pin_number, pin_number enable_pin_number>
