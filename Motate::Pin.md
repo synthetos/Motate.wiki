@@ -17,6 +17,10 @@ To manipulate GPIO (General-Purpose Input/Output) pins, you use `Motate::Pin<>` 
         - [`pwmpin_object.getTopValue()`](#pwmpin_gettopvalue)
         - [`pwmpin_object.writeRaw(const uint16_t duty)`](#pwmpin_gettopvalue)
         - [`pwmpin_object.canPWM()`](#pwmpin_canpwm)
+      - [`Motate::GPIOIRQPin<pin_number>  pin_name  {PinOptions};`](#pin_gpioirqpin)
+        - [`void pin_object.setInterrupts(const uint32_t interrupts)`](#pin_setinterrupts)
+          - [`PinInterruptOptions` constants](#pininterruptoptions-constants)
+        - [`MOTATE_PIN_INTERRUPT(pin_number) {...}`](#pin_gpioirqpin_makeinterrupt)
     - [Setting pin outputs](#setting-pin-outputs)
       - [`void pin_object.operator=(const bool value)`](#pin_write)
       - [`void pin_object.write(const bool value)`](#pin_write)
@@ -28,8 +32,8 @@ To manipulate GPIO (General-Purpose Input/Output) pins, you use `Motate::Pin<>` 
       - [`uint32_t pin_object.get()`](#pin_get)
       - [`uint32_t pin_object.getInputValue()`](#pin_get)
       - [`uint32_t pin_object.getOutputValue()`](#pin_get)
-    - [Setting up and handling pin interrupts](#setting-up-and-handling-pin-interrupts)
-      - [`void pin_object.setInterrupts(const uint32_t interrupts)`](#pin_setinterrupts)
+    - [Getting pin information](#getting-pin-information)
+      - [`bool isNull()`](#pin-isnull)
 
 
 ## Header
@@ -153,7 +157,7 @@ Motate::PWMPin<pin_number>  pin_name  {const uint32_t frequency};
     ```
     
     - Not all pins are capable of PWM output. Since some architectures might have different pins that are capable of PWM than others, a project that runs on mutliple architectures may wish to adapt to those different capabilities. `canPWM()` will return a constant of `true` if the pin is capable of being a PWM, and `false` if it's not.
-    - See the discussion on `pin_object.isNull()` for information on optimizing a project based on this information.
+    - A project can be compile-time optimized with `pwmpin_object.canPWM()` in the same way it is with [`pin_object.isNull()`](#pin-isnull).
 
 <a name="pin_gpioirqpin"></a>
 ```c++
@@ -203,6 +207,7 @@ Motate::GPIOIRQPin<pin_number>  pin_name  {PinOptions};
       - On most architectures, this changes the level of interrupt priority for *all* interrupts that share that port.
       - On some architectures there are fewer levels, so `kPinInterruptPriorityHighest` and `kPinInterruptPriorityHigh` may indicate the same priority, for example.
 
+<a name="pin_gpioirqpin_makeinterrupt"></a>
   ```c++
   MOTATE_PIN_INTERRUPT(pin_number) {
     // Insert your code here
@@ -328,12 +333,38 @@ uint32_t pin_object.getOutputValue()
     - `getOutputValue()` will get the *output* value of the pin, of the value it was last set to.
       - The value is only guaranteed to be valid for pins that are currently configured to be outputs.
 
+## Getting pin information
+
+<a name="pin_isnull"></a>
+```c++
+bool pin_object.isNull()
+```
+
+  - You can construct a `Motate::Pin` object with with any valid `int8_t` value. If a pin specialization with that pin number hasn't been created for the current board and architecture, it will use the default specialization, which is the same as the `NullPin`, which has a `pin_number` of -1.
+  - The default specialization, a.k.a. the `NullPin`, has the same interface as a normal pin, but with empty or minimal method definitions to satisfy the compiler. These are designed to completely go away in the optimizer.
+  - If the pin is a valid pin (IOW, it has a valid specialization), `isNull()` will return `false`. Otherwise, `isNull()` will return `true`.
+  - If you put a call to `!pin_object.isNull()` in an if statement, the value will be know at compile-time, and it will be the same as `if (0)` or `if (1)`, which will either be deleted or the contents will be kept and the branch optimized away.
+  
+    ```c++
+    Motate::OutputPin<kPinThatDoesntExist> fakePin;
+    Motate::OutputPin<kPinThatDoesExist> realPin;
+    
+    if (!fakePin.isNull()) {
+      // code here will never make it to the final binary
+    }
+    if (!realPin.isNull()) {
+      // code here will *always* make it to the final binary
+      // but the "if" branch will be removed
+    }
+    ```
+
+
 ## Setting up and handling pin interrupts
 
 Some architectures have a limited number of pins that can generate pin-change interrupts. For this reason, there is a special subclass of `Motate::Pin` for those pins that can: [`Motate::GPIOIRQPin`](#pin_gpioirqpin).
 
 
-### Defining and using `Motate::Pin` objects in projects
+## Defining and using `Motate::Pin` objects in projects
   
 Since `Motate::Pin` objects are static stateless objects that provide an interface to hardware registers, it's problematic to define mutiple objects for the same pin. Here are some pointers for where to define and use them:
 
