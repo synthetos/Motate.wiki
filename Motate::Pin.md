@@ -38,6 +38,20 @@ To manipulate GPIO (General-Purpose Input/Output) pins, you use `Motate::Pin<>` 
   - [Defining and using `Motate::Pin` objects](#defining-and-using-motatepin-objects-in-projects)
 
 
+## Motate Cheat Sheet
+	Gcode | Parameters | Command | Description
+	------|------------|---------|-------------
+	G0 | _axes_ | Straight traverse | Traverse at maximum velocity. At least one axis must be present
+	G1 | _axes_, F | Straight feed | Feed at feed rate F. At least one axis must be present
+	G2 | _axes_, F, I,J,K or R | Clockwise arc feed | Arc at feed rate F. Offset mode IJK or radius mode R
+	G3 | _axes_, F, I,J,K or R | Counter clockwise arc feed | Arc at feed rate F. Offset mode IJK or radius 
+
+	Code | Parameters | Description
+	[**Motate::Pin<pin_number>  pin_name  {PinMode, PinOptions};**](#creating-a-motatepin-object)
+	[Pin configuration](#pin-configuration)
+	[`void pin_object.setMode(PinMode)`](#pin_setmode) | [`PinMode` constants](#pinmode-constants)
+	[`void pin_object.setOptions(PinOptions)`](#pin_setoptions) | [`PinOptions` constants](#pinoptions-constants)
+
 ## Header
 
 To use `Motate::Pin` objects include the `MotatePins.h` header.
