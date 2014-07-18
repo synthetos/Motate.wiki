@@ -48,8 +48,8 @@ To use `Motate::Pin` objects include the `MotatePins.h` header.
   #include "MotatePins.h"
   
   Motate::Pin<9> led1 {kOutput};
-  Motate::Pin<10> led2 {kOutput};
-  Motate::Pin<11> button {kInput, kPullUp};
+  Motate::OutputPin<10> led2;
+  Motate::InputPin<11> button {kPullUp};
 
   void loop() {
     if (button) {
