@@ -33,7 +33,9 @@ To manipulate GPIO (General-Purpose Input/Output) pins, you use `Motate::Pin<>` 
       - [`uint32_t pin_object.getInputValue()`](#pin_get)
       - [`uint32_t pin_object.getOutputValue()`](#pin_get)
     - [Getting pin information](#getting-pin-information)
-      - [`bool isNull()`](#pin-isnull)
+      - [`bool isNull()`](#pin_isnull)
+  - [Setting up and handling pin interrupts](#setting-up-and-handling-pin-interrupts)
+  - [Defining and using `Motate::Pin` objects](#defining-and-using-motatepin-objects-in-projects)
 
 
 ## Header
@@ -157,7 +159,7 @@ Motate::PWMPin<pin_number>  pin_name  {const uint32_t frequency};
     ```
     
     - Not all pins are capable of PWM output. Since some architectures might have different pins that are capable of PWM than others, a project that runs on mutliple architectures may wish to adapt to those different capabilities. `canPWM()` will return a constant of `true` if the pin is capable of being a PWM, and `false` if it's not.
-    - A project can be compile-time optimized with `pwmpin_object.canPWM()` in the same way it is with [`pin_object.isNull()`](#pin-isnull).
+    - A project can be compile-time optimized with `pwmpin_object.canPWM()` in the same way it is with [`pin_object.isNull()`](#pin_isnull).
 
 <a name="pin_gpioirqpin"></a>
 ```c++
