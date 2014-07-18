@@ -1,4 +1,4 @@
-![Motate Logo](images/Motate-Logo-1.png)
+[[images/Motate-Logo-1.png|float|align=right|width=300px]]
 
 1. [[Motate::Pin]]
 

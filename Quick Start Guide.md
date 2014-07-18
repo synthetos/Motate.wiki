@@ -1,4 +1,4 @@
-![Motate Logo](images/Motate-Logo-1.png)
+[[images/Motate-Logo-1.png|float|align=right|width=300px]]
 
 You need a *nix-style development environment, such as linux with the minimal packages to get GNU `make` or OS X with XCode Command-line Tools installed. ([MinGW](http://www.mingw.org/) may work as well, but isn't currently tested or supported. Any help with testing and cleaning this part up would be greatly appreciated.)
 
