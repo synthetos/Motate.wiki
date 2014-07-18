@@ -81,7 +81,7 @@ Motate::Pin<pin_number>  pin_name; // Not recommended - doesn't fully configure 
 ```
 
   - **`pin_number`** is the name of a typedef, and must be a compile-time constant integer.
-    - It is recommended to use the `pin_number` typedef in order to support platforms that have more than 250 pins in the future. Currenty, however, any value that the compiler can convert to `const uint8_t` will work as a `pin_number`.
+    - It is recommended to use the `pin_number` typedef in order to support platforms that have more than 250 pins in the future. Currenty, however, any value that the compiler can convert to `const int8_t` will work as a `pin_number`.
     - It is better to use a `pin_number` variable placed before the pin declaration or in a header file than to use a `#define`.
     
     ```c++
@@ -345,7 +345,7 @@ bool pin_object.isNull()
   - You can construct a `Motate::Pin` object with with any valid `int8_t` value. If a pin specialization with that pin number hasn't been created for the current board and architecture, it will use the default specialization, which is the same as the `NullPin`, which has a `pin_number` of -1.
   - The default specialization, a.k.a. the `NullPin`, has the same interface as a normal pin, but with empty or minimal method definitions to satisfy the compiler. These are designed to completely go away in the optimizer.
   - If the pin is a valid pin (IOW, it has a valid specialization), `isNull()` will return `false`. Otherwise, `isNull()` will return `true`.
-  - If you put a call to `!pin_object.isNull()` in an if statement, the value will be know at compile-time, and it will be the same as `if (0)` or `if (1)`, which will either be deleted or the contents will be kept and the branch optimized away.
+  - If you put a call to `!pin_object.isNull()` in an if statement, the value will be known at compile-time, and it will be the same as `if (0)` or `if (1)`, which will either be deleted or the contents will be kept and the branch optimized away. For example:
   
     ```c++
     Motate::OutputPin<kPinThatDoesntExist> fakePin;
@@ -416,78 +416,79 @@ Since `Motate::Pin` objects are static stateless objects that provide an interfa
       // ...
     }
     ```
-    
-  - If one or more `Motate::Pin` objects are to be part of another object type, care must be taken to ensure that that object represents a distinct type. All objects of that type must be given the same care to not multiply define it as a `Motate::Pin` object.
-    - The other object type could declare the pins as `static`, if all objects of that type will use the *same pins*. This is useful for wrapping one or more pins with methods to provide logic that makes sense with those specific pins.
-      - Note that there is no way to make multiple objects of this type without templating the type.
-      - It's merely a matter of syntax as to wheather the methods are static or not. In the following example, both versions should compile to the same machine language.
-    
-      ```c++
-        struct shared_button_pin_t {
-          static Motate::Pin<kSharedRedButtonPinNumber> redButtonPin {kInput};
-          static Motate::Pin<kSharedBlueButtonPinNumber> blueButtonPin {kInput};
-          bool areBothButtonsPushed() {
-            return (redButtonPin && blueButtonPin);
-          };
-
-          static bool areBothButtonsPushedStatic() {
-            return (redButtonPin && blueButtonPin);
-          };
-        };
-        
-        shared_button_pin_t shared_button; // Only necessary for the non-static functions
-        
-        void main() {
-          if (shared_button.areBothButtonsPushed()) {
-            //...
-          }
-          
-          //OR, to use the static version, we don't need the object
-
-          if (shared_button_pin_t::areBothButtonsPushed()) {
-            //...
-          }
-        }
-      ```
-    
-    - The alternative is to create a templated type that takes either the entire pin type or pin_numbers as template parameters:
   
-      ```c++
-      template<pin_number step_pin_number, pin_number dir_pin_number, pin_number enable_pin_number>
-      struct stepper_t {
-          Motate::Pin<step_pin_number> step_pin; // NO initilizers here!
-          Motate::Pin<dir_pin_number> dir_pin;
-          Motate::Pin<enable_pin_number> enable_pin;
+  - If one or more `Motate::Pin` objects are to be part of another object type, care must be taken to ensure that that object represents a distinct type. All objects of that type must be given the same care to not multiply define it as a `Motate::Pin` object.
+  
+    - The other object type could declare the pins as `static`, if all objects of that type will use the *same pins*. This is useful for wrapping one or more pins with methods to provide logic that makes sense with those specific pins.
+    - Note that there is no way to make multiple objects of this type without templating the type.
+    - It's merely a matter of syntax as to whether the methods are static or not. In the following example, both versions should compile to the same machine language.
+  
+    ```c++
+      struct shared_button_pin_t {
+        static Motate::Pin<kSharedRedButtonPinNumber> redButtonPin {kInput};
+        static Motate::Pin<kSharedBlueButtonPinNumber> blueButtonPin {kInput};
+        bool areBothButtonsPushed() {
+          return (redButtonPin && blueButtonPin);
+        };
 
-          // We need to intialize them in the constructor of the object
-          stepper_t() : step_pin {kOutput}, dir_pin {kOutput}, enable_pin {kOutput}
-          {
-              // intialization here
-          }
-
-          // No we can create methods that use those pins
-          void enable(bool doEnable) {
-              enable_pin.write(!doEnable);
-          }
-
-          // functions to step and set direction as well
+        static bool areBothButtonsPushedStatic() {
+          return (redButtonPin && blueButtonPin);
+        };
       };
-
-      // These three variables can be set in a separate header:
-      pin_number kMotor0StepPinNumber = 0;
-      pin_number kMotor0DirPinNumber = 1;
-      pin_number kMotor0EnablePinNumber = 2;
-
-      // Now we can create a stepper object and specify the pin numbers
-      //  as part of the template parameters:
-      stepper_t<kMotor0StepPinNumber, kMotor0DirPinNumber, kMotor0EnablePinNumber> stepper0;
-
-      // Assuming kMotor1StepPinNumber, kMotor1DirPinNumber, and kMotor1EnablePinNumber are
-      //  already setup somewhere else as well.
-      stepper_t<kMotor1StepPinNumber, kMotor1DirPinNumber, kMotor1EnablePinNumber> stepper1;
       
-      // In a function, we can now use them:
-      stepper0.enable(true);
-      stepper1.enable(false);
-      ```
+      shared_button_pin_t shared_button; // Only necessary for the non-static functions
+      
+      void main() {
+        if (shared_button.areBothButtonsPushed()) {
+          //...
+        }
+        
+        //OR, to use the static version, we don't need the object
+
+        if (shared_button_pin_t::areBothButtonsPushed()) {
+          //...
+        }
+      }
+    ```
+  
+  - The alternative is to create a templated type that takes either the entire pin type or pin_numbers as template parameters:
+
+    ```c++
+    template<pin_number step_pin_number, pin_number dir_pin_number, pin_number enable_pin_number>
+    struct stepper_t {
+        Motate::Pin<step_pin_number> step_pin; // NO initilizers here!
+        Motate::Pin<dir_pin_number> dir_pin;
+        Motate::Pin<enable_pin_number> enable_pin;
+
+        // We need to intialize them in the constructor of the object
+        stepper_t() : step_pin {kOutput}, dir_pin {kOutput}, enable_pin {kOutput}
+        {
+            // intialization here
+        }
+
+        // No we can create methods that use those pins
+        void enable(bool doEnable) {
+            enable_pin.write(!doEnable);
+        }
+
+        // functions to step and set direction as well
+    };
+
+    // These three variables can be set in a separate header:
+    pin_number kMotor0StepPinNumber = 0;
+    pin_number kMotor0DirPinNumber = 1;
+    pin_number kMotor0EnablePinNumber = 2;
+
+    // Now we can create a stepper object and specify the pin numbers
+    //  as part of the template parameters:
+    stepper_t<kMotor0StepPinNumber, kMotor0DirPinNumber, kMotor0EnablePinNumber> stepper0;
+
+    // Assuming kMotor1StepPinNumber, kMotor1DirPinNumber, and kMotor1EnablePinNumber are
+    //  already setup somewhere else as well.
+    stepper_t<kMotor1StepPinNumber, kMotor1DirPinNumber, kMotor1EnablePinNumber> stepper1;
+    
+    // In a function, we can now use them:
+    stepper0.enable(true);
+    stepper1.enable(false);
+    ```
 
