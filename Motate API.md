@@ -1,5 +1,3 @@
-![Motate Logo](images/Motate-Logo-1.png)
-
 # Motate API
 
 1. [[Motate::Pin]]
