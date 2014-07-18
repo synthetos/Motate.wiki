@@ -2,7 +2,9 @@
 
 To manipulate GPIO (General-Purpose Input/Output) pins, you use `Motate::Pin<>` objects.
 
-  - [`Motate::Pin<pin_number>`](#creating-a-motatepin-object)
+
+  - [`Creating Motate::Pin (and subclass) objects`](#creating-motatepin-and-subclass-objects)
+  - [`Motate::Pin<pin_number>`](#pin)
     - [Pin configuration](#pin-configuration)
       - [`void pin_object.setMode(PinMode)`](#pin_setmode)
         - [`PinMode` constants](#pinmode-constants)
@@ -29,18 +31,16 @@ To manipulate GPIO (General-Purpose Input/Output) pins, you use `Motate::Pin<>` 
     - [`pwmpin_object.getTopValue()`](#pwmpin_gettopvalue)
     - [`pwmpin_object.writeRaw(const uint16_t duty)`](#pwmpin_gettopvalue)
     - [`pwmpin_object.canPWM()`](#pwmpin_canpwm)
-  - [`Motate::GPIOIRQPin<pin_number>`](#pin_gpioirqpin)
+  - [`Motate::IRQPin<pin_number>`](#pin_gpioirqpin)
     - [`void pin_object.setInterrupts(const uint32_t interrupts)`](#pin_setinterrupts)
       - [`PinInterruptOptions` constants](#pininterruptoptions-constants)
     - [`MOTATE_PIN_INTERRUPT(pin_number) {...}`](#pin_gpioirqpin_makeinterrupt)
   - [Setting up and handling pin interrupts](#setting-up-and-handling-pin-interrupts)
   - [Defining and using `Motate::Pin` objects](#defining-and-using-motatepin-objects-in-projects)
 
-## Header
+# Creating Motate::Pin (and subclass) objects
 
-To use `Motate::Pin` objects include the `MotatePins.h` header.
-
-## Example
+To use `Motate::Pin` objects include the `MotatePins.h` header, and declare file-global `Motate::Pin` objects. Then they will available for use in functions.
 
   ```c++
   #include "MotatePins.h"
@@ -61,17 +61,12 @@ To use `Motate::Pin` objects include the `MotatePins.h` header.
 
   ```
 
-As with all Motate top-level headers, that header will locate the correct header for the curent platform, as long as it is supported.
-
-## `Motate::Pin` interface
-
-`Motate::Pin<`_`N`_`>` is a _type_ in C++, like `int` and `char`. `Motate::Pin<0>` and `Motate::Pin<1>` are distinct types, and you can not cast from one `Motate::Pin<`_`N`_`>` type to another.
-
-## Creating a `Motate::Pin` object
+`Motate::Pin<`**`pin_number`**`>` is a _type_ in C++, like `int` and `char`. So, `Motate::Pin<`**`0`**`>` and `Motate::Pin<`**`1`**`>` are distinct types, and you can not cast from one `Motate::Pin<`**`pin_number`**`>` type to another.
 
 
-The full interface to create a `Motate::Pin<`_`pin_number`_`>` object, which should **always** be considered to be a global:
 
+<a name="pin"></a>
+#Motate::Pin<pin_number>
 ```c++
 Motate::Pin<pin_number>  pin_name  {PinMode, PinOptions};
 Motate::Pin<pin_number>  pin_name  {PinMode};  // PinOptions defaults to kNormal
@@ -238,8 +233,8 @@ bool pin_object.isNull()
     }
     ```
 
-
 <a name="pin_inputpin"></a>
+#Motate::InputPin<pin_number>
 ```c++
 Motate::InputPin<pin_number>  pin_name;
 Motate::InputPin<pin_number>  pin_name  {PinOptions};
@@ -251,6 +246,7 @@ Motate::InputPin<pin_number>  pin_name  {PinOptions};
 - It is recommended to use a `Motate::InputPin` when you know that the pin will always be used as an input.
 
 <a name="pin_outputpin"></a>
+#Motate::OutputPin<pin_number>
 ```c++
 Motate::OutputPin<pin_number>  pin_name;
 Motate::OutputPin<pin_number>  pin_name  {PinOptions};
@@ -261,6 +257,7 @@ Motate::OutputPin<pin_number>  pin_name  {PinOptions};
 - It is recommended to use a `Motate::OutputPin` when you know that the pin will always be used as an output.
 
 <a name="pin_pwmpin"></a>
+#Motate::PWMPin<pin_number>
 ```c++
 Motate::PWMPin<pin_number>  pin_name  {const uint32_t frequency};
 ```
@@ -296,12 +293,13 @@ Motate::PWMPin<pin_number>  pin_name  {const uint32_t frequency};
   - A project can be compile-time optimized with `pwmpin_object.canPWM()` in the same way it is with [`pin_object.isNull()`](#pin_isnull).
 
 <a name="pin_gpioirqpin"></a>
+#Motate::IRQPin<pin_number>
 ```c++
-Motate::GPIOIRQPin<pin_number>  pin_name;
-Motate::GPIOIRQPin<pin_number>  pin_name  {PinOptions};
+Motate::IRQPin<pin_number>  pin_name;
+Motate::IRQPin<pin_number>  pin_name  {PinOptions};
 ```
 
-- `Motate::GPIOIRQPin` objects are always inputs. They accept the normal compliment of `PinOptions`.
+- `Motate::IRQPin` objects are always inputs. They accept the normal compliment of `PinOptions`.
 
 <a name="pin_setinterrupts"></a>
 ```c++
@@ -357,7 +355,7 @@ MOTATE_PIN_INTERRUPT(pin_number) {
 
 ## Setting up and handling pin interrupts
 
-Some architectures have a limited number of pins that can generate pin-change interrupts. For this reason, there is a special subclass of `Motate::Pin` for those pins that can: [`Motate::GPIOIRQPin`](#pin_gpioirqpin).
+Some architectures have a limited number of pins that can generate pin-change interrupts. For this reason, there is a special subclass of `Motate::Pin` for those pins that can: [`Motate::IRQPin`](#pin_gpioirqpin).
 
 
 ## Defining and using `Motate::Pin` objects in projects
