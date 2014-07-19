@@ -1,6 +1,6 @@
 ## **Class Index**
-* [x] [`Pin<>`](#pin)
-  * [x] [`InputPin<>`](#pin_inputpin)
-  * [x] [`OutputPin<>`](#pin_outputpin)
-  * [x] [`PWMPin<>`](#pin_pwmpin)
-  * [x] [`IRQPin<>`](#pin_gpioirqpin)
+* [`Pin<>`](#pin)
+  * [`InputPin<>`](#pin_inputpin)
+  * [`OutputPin<>`](#pin_outputpin)
+  * [`PWMPin<>`](#pin_pwmpin)
+  * [`IRQPin<>`](#pin_gpioirqpin)
