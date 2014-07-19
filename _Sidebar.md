@@ -1,4 +1,4 @@
-## **Class Index**
+## **Motate::**
 * [`Pin<>`](#pin)
   * [`InputPin<>`](#pin_inputpin)
   * [`OutputPin<>`](#pin_outputpin)
