@@ -1,6 +1,6 @@
 ## **Motate::**
 * [`Pin<>`](#pin)
-  * [`InputPin<>`](Motate::Pin#pin_inputpin)
-  * [`OutputPin<>`](Motate::Pin#pin_outputpin)
-  * [`PWMPin<>`](Motate::Pin#pin_pwmpin)
-  * [`IRQPin<>`](Motate::Pin#pin_gpioirqpin)
+  * [`InputPin<>`](wiki/Motate::Pin#pin_inputpin)
+  * [`OutputPin<>`](wiki/Motate::Pin#pin_outputpin)
+  * [`PWMPin<>`](wiki/Motate::Pin#pin_pwmpin)
+  * [`IRQPin<>`](wiki/Motate::Pin#pin_gpioirqpin)
