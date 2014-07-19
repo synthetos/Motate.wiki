@@ -1,5 +1,3 @@
-[[images/Motate-Logo-1.png|float|align=right|width=300px]]
-
 To manipulate GPIO (General-Purpose Input/Output) pins, you use `Motate::Pin<>` objects.
 
   - [Creating Motate::Pin (and subclass) objects](#creating-motatepin-and-subclass-objects)
