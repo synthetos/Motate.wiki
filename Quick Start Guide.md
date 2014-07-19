@@ -1,3 +1,5 @@
+[[images/Motate-Logo-1.png|float|align=right|width=300px]]
+
 You need a *nix-style development environment, such as linux with the minimal packages to get GNU `make` or OS X with XCode Command-line Tools installed. ([MinGW](http://www.mingw.org/) may work as well, but isn't currently tested or supported. Any help with testing and cleaning this part up would be greatly appreciated.)
 
 For ARM development, the [gcc-arm-embedded](https://launchpad.net/gcc-arm-embedded) tools are available for OS X, Linux, and Windows. For OS X and Linux, these tools will be automatically downloaded and installed in a git-ignored directory in the Motate repo if they aren't found in the path. For windows, you will have to download and install them ahead of time.
