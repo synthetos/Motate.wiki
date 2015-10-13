@@ -1,3 +1,5 @@
+[[_TOC_]]
+
 Motate is designed from the ground up to be compatible with multiple architectures, and to make any project written on it able to compile to any of the supported architectures. This way, "porting your project to a new architecture" is really just a matter of adding Motate support for that architecture.
 
 # Motate Layering
