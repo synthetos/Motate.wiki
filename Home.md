@@ -2,7 +2,7 @@
 
 # What is Motate?
 
-Motate is a bare-metal framework for multiple processor architectures. Motate is designed to be both easy-to-use (and thus easy to maintain) while at the same time being as high-performance as possible asross all supported architectures.
+Motate is a bare-metal framework for multiple processor architectures. Motate is designed to be both easy-to-use (and thus easy to maintain) while at the same time being as high-performance as possible across all supported architectures.
 
 # Documentation
 
@@ -24,14 +24,14 @@ We use the expressiveness of C++ (and increasingly C++11-specific extensions) to
 
 This allows for a extreme amount of compiler optimization, while still having readable and maintainable code. It also makes it much easier to port the code from architecture to architecture.
 
-For example, to setup an input pin with a pullup and an output pin for an LED, then make the led one when a button is held down:
+For example, to setup an input pin with a pullup and an output pin for an LED, then make the led on when a button is held down:
 
   ```c++
   Motate::InputPin<1> button {Motate::kPullup};
   Motate::OutputPin<2> led;
   
   void loop() {
-    // Assuming the pin is a sinking the LED
+    // Assuming the pin is sinking the LED
     // and the button is active low:
     led = button;
     
@@ -49,6 +49,4 @@ In the above example code, the creation of the button and led objects will gener
 
 ### Phase 2
 
-We compile then decompile the code and read the assembly. Many, many times we've been surprised at how the compiler finds optimizations and shortcuts that, had it been C or hand-written assembly would have made terrible and unmanagable code. When we find code that could have been better hand-written, we alter the way that we're "hinting" at the compiler to better allow it to optimize the output.
-
-
+We compile then decompile the code and read the assembly. Many, many times we've been surprised at how the compiler finds optimizations and shortcuts that, had it been C or hand-written assembly would have made terrible and unmanageable code. When we find code that could have been better hand-written, we alter the way that we're "hinting" at the compiler to better allow it to optimize the output.
